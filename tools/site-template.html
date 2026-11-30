@@ -273,6 +273,30 @@ pre.code { margin: 0; padding: 8px 0 16px; font: 12.8px/1.65 var(--mono); tab-si
 .cl.gap .tx { color: var(--muted); }
 a.tf { text-decoration: none; }
 
+/* 문제별 시뮬레이션 */
+.sim-card { margin-bottom: 16px; }
+.sim-top { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 18px; margin-bottom: 16px; align-items: start; }
+@media (max-width: 960px) { .sim-top { grid-template-columns: minmax(0, 1fr); } }
+.sim-text p { margin: 0 0 10px; font-size: 14px; color: var(--ink-2); line-height: 1.65; }
+.sim-text b { color: var(--ink); margin-right: 4px; }
+.sim-io { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; }
+.sim-io .lbl { font-size: 12.5px; color: var(--muted); margin-bottom: 4px; }
+.sim-pre { margin: 0; font: 12.5px/1.55 var(--mono); background: var(--surface-2); border-radius: 9px; padding: 8px 12px; max-height: 190px; overflow: auto; }
+.sim-note { grid-column: 1 / -1; margin: 0; font-size: 12.5px; color: var(--muted); }
+.simtag { margin-left: auto; font-size: 11.5px; font-weight: 600; color: var(--accent-ink); background: var(--accent-wash); border-radius: 6px; padding: 2px 7px; white-space: nowrap; }
+.pcode .ln { display: inline-block; width: 2.6em; color: var(--muted); user-select: none; }
+.pcode .pl.on .ln { color: var(--accent-ink); }
+.pcode .pl.gap { color: var(--muted); }
+.band { fill: none; stroke: var(--border); stroke-width: 1.5; }
+.ae.shaft line { stroke-dasharray: 6 5; }
+.ae path { stroke: var(--axis); stroke-width: 2; }
+.ae.try path { stroke: var(--hi); stroke-width: 3.5; }
+.ae.faded, .anim-svg .faded { opacity: 0.35; }
+.an.goal circle { fill: var(--hi); stroke: var(--hi); }
+.anim-svg .an.goal > text { fill: var(--on-hi); }
+.an.goalmark circle { stroke: var(--hi); stroke-dasharray: 4 3; stroke-width: 2.5; }
+.ac.blank rect { fill: transparent; stroke: var(--grid); stroke-dasharray: 3 3; }
+
 /* 동작 원리 (애니메이션) */
 .anim-desc { margin: 0 0 14px; color: var(--ink-2); font-size: 14px; max-width: 900px; }
 .anim { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 16px; align-items: start; }
@@ -415,6 +439,7 @@ a.tf { text-decoration: none; }
 <div id="tip" role="tooltip"></div>
 
 <script>/*__ANIM__*/</script>
+<script>/*__SIMS__*/</script>
 <script>
 const D = /*__DATA__*/null;
 const TECH = D.tech;
@@ -755,7 +780,7 @@ function card(p) {
   const tags = [...p.techs].sort((a, b) => p.explicit.includes(b) - p.explicit.includes(a));
   const shown = tags.slice(0, 4);
   return `<a class="card pcard" href="${href(p)}">
-    <div class="row"><span class="plat">${platName(p)}</span>${p.num != null ? `<span class="num">${p.num}</span>` : ''}</div>
+    <div class="row"><span class="plat">${platName(p)}</span>${p.num != null ? `<span class="num">${p.num}</span>` : ''}${SIMS[p.id] ? '<span class="simtag">▶ 시뮬레이션</span>' : ''}</div>
     <div class="t">${esc(p.title)}</div>
     ${tags.length ? `<div class="chips">${shown.map(t => `<span class="chip${p.explicit.includes(t) ? ' tagged' : ''}">${esc(tname(t))}</span>`).join('')}${tags.length > 4 ? `<span class="chip more">+${tags.length - 4}</span>` : ''}</div>` : '<div class="chips"><span class="chip more">감지된 기법 없음</span></div>'}
     <div class="meta"><span>${fmtDate(p.first)}</span><span>${p.loc}줄</span><span>메서드 ${p.methods.filter(m => !m.ctor).length}</span>${p.commits > 1 ? `<span>수정 ${p.commits - 1}회</span>` : ''}</div>
@@ -883,8 +908,31 @@ function callGraph(p) {
   return s + '</svg>';
 }
 
+// ───────── 문제별 시뮬레이션 카드 ─────────
+function simCard(p, sim) {
+  const pre = s => `<pre class="sim-pre">${esc(s)}</pre>`;
+  return `<div class="card sim-card">
+    <div class="card-h"><h2>예시 입력으로 따라가기</h2><span class="hint">작은 입력을 직접 만들어 내 풀이를 실행한 결과</span></div>
+    <div class="card-b">
+      <div class="sim-top">
+        <div class="sim-text">
+          <p><b>문제 요약</b> ${esc(sim.summary)}${p.platform === 'boj' && p.num != null ? ` <a class="ext" href="https://www.acmicpc.net/problem/${p.num}" target="_blank" rel="noopener">원문 ↗</a>` : ''}</p>
+          <p><b>풀이 아이디어</b> ${esc(sim.idea)}</p>
+        </div>
+        <div class="sim-io">
+          <div><div class="lbl">예시 입력</div>${pre(sim.input)}</div>
+          <div><div class="lbl">내 풀이 실행 결과</div>${pre(sim.output)}</div>
+          <p class="sim-note">${esc(sim.inputNote)}</p>
+        </div>
+      </div>
+      ${playerHtml(sim, sourceCodeHtml(p.source, sim.ranges), false)}
+    </div>
+  </div>`;
+}
+
 // ───────── 상세 ─────────
 function renderDetail(p, preTech) {
+  const sim = SIMS[p.id];
   const idx = sortedByDate.indexOf(p);
   const prev = sortedByDate[idx - 1], next = sortedByDate[idx + 1];
   const techs = [...p.techs].sort((a, b) => (p.explicit.includes(b) - p.explicit.includes(a)) || ((p.evidence[b]?.length ? 1 : 0) - (p.evidence[a]?.length ? 1 : 0)));
@@ -909,6 +957,7 @@ function renderDetail(p, preTech) {
       </div>
       ${msgDiffers ? `<div class="note">커밋 메모: ${esc(p.commitMsg)}</div>` : ''}
     </div>
+    ${sim ? simCard(p, sim) : ''}
     <div class="detail">
       <div class="side">
         <div class="card"><div class="card-h"><h2>사용한 기법</h2><span class="hint">누르면 근거 줄 표시</span></div>
@@ -1003,6 +1052,8 @@ function renderDetail(p, preTech) {
     setRange(a, e, b.textContent.replace(/\s+/g, ' ').trim());
     scrollToLine(a); flash(a);
   }));
+
+  if (sim) mountPlayer(sim, p.id);
 
   // 대표 풀이에서 넘어온 경우 해당 기법의 근거 줄을 바로 표시
   if (preTech) {
