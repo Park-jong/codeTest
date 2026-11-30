@@ -1439,7 +1439,7 @@ const SIMS = {};
     input: `${N} ${M}\n${SEQ.map(r => r.join(' ')).join('\n')}`,
     output: '14',
     inputNote: `수열 3개. 3번의 뒷부분(4 −1 3) + 2번 전체 + 1번의 앞부분(3 −1 2)이 최대입니다.`,
-    ranges: [[62, 82]],
+    ranges: [[39, 82]],
     legend: [['dep', '뒷부분 (시작 수열)'], ['cur', '통째로 이어 붙인 수열'], ['path', '앞부분 (마지막 수열)'], ['vis', '아직 안 쓴 수열']],
     gen() {
       const stats = SEQ.map(a => {
@@ -1562,7 +1562,7 @@ const SIMS = {};
     input: `${R} ${C}\n${MAP.map(r => r.join(' ')).join('\n')}\n${SP[0] + 1} ${SP[1] + 1}\n${GP[0] + 1} ${GP[1] + 1}`,
     output: '4',
     inputNote: `5×6 숲, 입구 (1, 1), 대회장 (5, 6). 걸어서는 닿지 않습니다.`,
-    ranges: [[38, 66]],
+    ranges: [[38, 76]],
     legend: [['dep', '입구 덩어리'], ['path', '대회장 덩어리'], ['vis', '퍼진 거리 (나무 무시)'], ['cur', '대회장 덩어리에 처음 닿은 곳']],
     gen() {
       const set = Array.from({ length: R }, () => Array(C).fill(0));
@@ -1835,7 +1835,7 @@ const SIMS = {};
     input: `${N}\n${P0.join(' ')}\n${RR.map(r => r.join(' ')).join('\n')}\n${ME}`,
     output: '3',
     inputNote: `6명, 은진은 2번 참가자. 짝수 명이라 밤부터 시작합니다.`,
-    ranges: [[47, 85]],
+    ranges: [[29, 85]],
     legend: [['cur', '은진 (마피아)'], ['dep', '밤에 마피아가 죽인 사람'], ['trybad2', '낮 투표로 죽은 사람'], ['gone', '이미 죽은 사람']],
     gen() {
       const point = [...P0], died = Array(N).fill(false);
@@ -1901,7 +1901,7 @@ const SIMS = {};
     input: `${WORDS.length} ${K}\n${WORDS.join('\n')}`,
     output: '2',
     inputNote: `단어 4개, K = 6. 기본 다섯 글자 외에 한 글자만 더 가르칠 수 있습니다.`,
-    ranges: [[32, 47]],
+    ranges: [[25, 47]],
     legend: [['dep', '기본 다섯 글자 (a·c·i·n·t)'], ['cur', '이번에 고른 글자'], ['path', '읽을 수 있는 단어'], ['gone', '못 읽는 단어']],
     gen() {
       const base = mask('acint'), wm = WORDS.map(mask);
@@ -2058,7 +2058,7 @@ const SIMS = {};
     input: `${N}\n${MAP.map(r => r.join(' ')).join('\n')}`,
     output: '2',
     inputNote: `6×6 지도, 섬 3개. 왼쪽 위 섬과 왼쪽 아래 섬 사이가 가장 가깝습니다.`,
-    ranges: [[30, 56]],
+    ranges: [[30, 65]],
     legend: [['dep', '섬 (모서리 숫자 = 섬 번호)'], ['vis', '섬에서 넓혀 간 바다 (숫자 = 거리)'], ['path', '두 섬의 영역이 만난 곳'], ['blank', '아직 닿지 않은 바다']],
     gen() {
       const set = Array.from({ length: N }, () => Array(N).fill(0)), move = Array.from({ length: N }, () => Array(N).fill(0));
@@ -2295,7 +2295,7 @@ const SIMS = {};
     input: `${N} ${T}\n${CAR.map(c => c.join(' ')).join('\n')}`,
     output: '45',
     inputNote: `당근 3종류(w·p: 2·5, 1·3, 4·4), 5일.`,
-    ranges: [[12, 23]],
+    ranges: [[12, 24]],
     legend: [['vis', '그날 오후의 맛'], ['path', '토끼가 먹는 날'], ['dep', '지금 계산하는 당근']],
     gen() {
       const order = CAR.map((c, k) => k).sort((a, b) => CAR[a][1] - CAR[b][1]);
@@ -2880,6 +2880,1050 @@ const SIMS = {};
       const seen = new Set(); const edges = [];
       LINKS.forEach(([a, b], k) => { if (!s.used.includes(k) && k !== s.cur) return; const key = [Math.min(a, b), Math.max(a, b)].join('-'); if (seen.has(key) && k !== s.cur) return; seen.add(key); edges.push({ u: a - 1, v: b - 1, cls: k === s.cur ? 'try' : 'tree' }); });
       return graphSvg(POS, edges, i => ({ label: `${i + 1}`, cls: root(i + 1) === i + 1 ? 'done' : 'front', badge: root(i + 1) === i + 1 ? `${s.cnt[i + 1]}` : null }), 280);
+    },
+  };
+}
+
+// ═══════════════ 프로그래머스 ═══════════════
+// 프로그래머스 풀이는 main이 없어서 call(자바 식)로 solution을 호출하고, input에는 매개변수를 적는다.
+
+// ───────── 억억단을 외우자 ─────────
+{
+  const E = 10, STARTS = [1, 5, 9];
+
+  SIMS['Solution_억억단'] = {
+    url: 'https://school.programmers.co.kr/learn/courses/30/lessons/138475',
+    summary: `억억단(1억×1억 곱셈표)에서 e 이하의 수가 몇 번 나오는지를 기준으로, 각 s마다 s 이상 e 이하인 수 중 가장 많이 나오는 수(같으면 작은 수)를 구합니다.`,
+    idea: `어떤 수가 곱셈표에 나오는 횟수는 약수의 개수와 같습니다. i의 배수마다 1씩 더해 약수 개수를 한 번에 세고, e부터 거꾸로 내려오며 "i 이상에서 가장 많이 나오는 수"를 미리 채워 두면 각 질문은 바로 답할 수 있습니다.`,
+    call: `new Solution_억억단().solution(${E}, new int[]{${STARTS.join(', ')}})`,
+    input: `e = ${E}\nstarts = [${STARTS.join(', ')}]`,
+    output: '[6, 6, 10]',
+    inputNote: `e = 10이면 6, 8, 10이 4번씩 나와 가장 많습니다. 시작점에 따라 답이 6이 되기도, 10이 되기도 합니다.`,
+    ranges: [[2, 19]],
+    legend: [['cur', '지금 보는 수'], ['fresh', '1 늘어난 칸 · 비교하는 칸'], ['path', '답으로 고른 칸']],
+    gen() {
+      const count = Array(E + 1).fill(0), num = Array(E + 1).fill(null), answer = [];
+      const st = { count, num, i: 0, row: 'count', fresh: [], pick: -1, answer, q: -1 };
+      const rec = recorder();
+      const vars = () => [['i', st.i || '-'], ['answer', `[${answer.join(', ')}]`]];
+      rec.push(3, `count[k]에 k가 곱셈표에 나오는 횟수(약수의 개수)를 셉니다.`, st, vars());
+      for (let i = 1; i <= E; i++) {
+        st.i = i; st.fresh = [];
+        for (let j = 1; j <= Math.floor(E / i); j++) { count[i * j]++; st.fresh.push(i * j); }
+        rec.push(6, `i = ${i}: ${i}의 배수 ${st.fresh.join(', ')}에 1씩 더합니다. ${J(i, '은/는')} 이 수들의 약수입니다.`, st, vars());
+      }
+      st.fresh = []; st.row = 'num'; num[E] = E; st.i = E;
+      rec.push(10, `num[i] = i 이상 e 이하에서 가장 많이 나오는 수. 맨 끝 num[${E}]는 ${E} 자신입니다.`, st, vars());
+      for (let i = E - 1; i > 0; i--) {
+        st.i = i; const nx = num[i + 1], keep = count[i] >= count[nx];
+        num[i] = keep ? i : nx;
+        rec.push(12, keep ? `count[${i}] = ${count[i]} ≥ count[${nx}] = ${count[nx]}이라 같거나 많으니 더 작은 ${J(i, '을/를')} 고릅니다.` : `count[${i}] = ${count[i]} < count[${nx}] = ${count[nx]}이라 num[${i + 1}] = ${J(nx, '을/를')} 그대로 씁니다.`, st, vars());
+      }
+      st.row = 'ans'; st.i = 0;
+      STARTS.forEach((s, k) => {
+        st.q = k; st.pick = s; answer.push(num[s]);
+        rec.push(16, `s = ${s}: num[${s}] = ${num[s]}. ${s}~${E}에서 ${J(num[s], '이/가')} ${count[num[s]]}번으로 가장 많이 나옵니다.`, st, vars());
+      });
+      st.q = -1; st.pick = -1;
+      rec.push(18, `반환값 [${answer.join(', ')}]이 실제 실행 결과와 같습니다.`, st, vars());
+      return rec.frames;
+    },
+    draw(f) {
+      const s = f.s, S = 44, LX = 64, W = LX + E * S + 8;
+      let o = '';
+      for (let k = 1; k <= E; k++) o += `<text class="cn" x="${LX + (k - 1) * S + S / 2}" y="16" text-anchor="middle">${k}</text>`;
+      const row = (y, name, vals, cls) => {
+        o += `<text class="cap" x="4" y="${y + 26}">${name}</text>`;
+        for (let k = 1; k <= E; k++) o += `<g class="ac ${cls(k)}"><rect x="${LX + (k - 1) * S + 1.5}" y="${y}" width="${S - 3}" height="${S - 3}" rx="6"/><text x="${LX + (k - 1) * S + S / 2}" y="${y + S / 2 + 3}" text-anchor="middle">${vals[k] ?? ''}</text></g>`;
+      };
+      row(24, 'count', s.count, k => s.row === 'count' ? (k === s.i ? 'cur' : s.fresh.includes(k) ? 'fresh' : '') : s.row === 'num' && s.num[s.i] === k ? 'path' : s.row === 'ans' && s.pick > 0 && s.num[s.pick] === k ? 'path' : '');
+      row(84, 'num', s.num, k => s.row === 'num' && k === s.i ? 'cur' : s.row === 'num' && k === s.i + 1 ? 'fresh' : s.row === 'ans' && k === s.pick ? 'cur' : s.num[k] == null ? 'blank' : '');
+      if (s.row === 'ans' || s.answer.length) o += `<text class="cap" x="4" y="164">starts = [${STARTS.join(', ')}] → answer = [${s.answer.join(', ')}]</text>`;
+      return `<svg class="anim-svg" viewBox="0 0 ${W} 176" role="img" aria-label="약수 개수와 구간 최댓값 배열">${o}</svg>`;
+    },
+  };
+}
+
+// ───────── N으로 표현 ─────────
+{
+  const N = 3, NUMBER = 4;
+
+  SIMS['Solution_N으로표현'] = {
+    url: 'https://school.programmers.co.kr/learn/courses/30/lessons/42895',
+    summary: `숫자 N과 사칙연산(나눗셈은 몫만)만으로 number를 만들 때 N을 가장 적게 쓰는 횟수를 구합니다. NN, NNN처럼 이어 붙인 수도 쓸 수 있고, 8번보다 많이 써야 하면 -1입니다.`,
+    idea: `N, NN, NNN…을 먼저 만들어 두고, 지금 만든 수에 이 수들을 사칙연산으로 붙여 가며 DFS로 넓혀 갑니다. array[x]에 x를 만드는 데 쓴 N의 최소 개수를 적어 두고, 그보다 많거나 같은 개수로 다시 오면 더 내려가지 않습니다.`,
+    call: `new Solution_N으로표현().solution(${N}, ${NUMBER})`,
+    input: `N = ${N}\nnumber = ${NUMBER}`,
+    output: '3',
+    inputNote: `limit = N × number = 12라서 1~12만 기록합니다. 33은 12보다 커서 이어 붙인 수는 3 하나뿐입니다. 4 = 3 + 3 / 3이라 답은 3입니다.`,
+    ranges: [[8, 40]],
+    legend: [['cur', '방금 적은 칸'], ['path', 'number 칸'], ['vis', '이미 적힌 칸']],
+    gen() {
+      const limit = N * NUMBER, arr = Array(limit + 1).fill(null), expr = Array(limit + 1).fill(''), list = [];
+      const st = { arr, expr, cur: -1, list, prev: null };
+      const rec = recorder();
+      const vars = () => [['list', `[${list.join(', ')}]`], ['array[4]', arr[NUMBER] ?? '∞']];
+      for (let num = N; num <= limit; num = num * 10 + N) { list.push(num); rec.push(16, `이어 붙인 수 ${J(num, '을/를')} list에 넣습니다. 다음 수 ${num * 10 + N}은 limit ${limit}보다 커서 멈춥니다.`, st, vars()); }
+      const wrap = e => /[+\-]/.test(e) ? `(${e})` : e;
+      const f = (num, d, e) => {
+        if (d > 9 || num > limit || num <= 0 || (arr[num] != null && arr[num] <= d)) return;
+        st.prev = arr[num]; arr[num] = d; expr[num] = e; st.cur = num;
+        rec.push(30, st.prev == null ? `${num} = ${e}: N을 ${d}번 써서 처음 만들었습니다. array[${num}] = ${d}.` : `${num} = ${e}: 전에는 ${st.prev}번이 필요했는데 ${d}번으로 줄어서 다시 적고 이 수에서 다시 넓혀 갑니다.`, st, vars());
+        list.forEach((n, i) => {
+          const dd = d + i + 1;
+          f(num + n, dd, `${e} + ${n}`); f(num - n, dd, `${e} - ${n}`); f(n - num, dd, `${n} - ${wrap(e)}`);
+          f(num * n, dd, `${wrap(e)} × ${n}`); f(Math.trunc(num / n), dd, `${wrap(e)} / ${n}`); f(Math.trunc(n / num), dd, `${n} / ${wrap(e)}`);
+        });
+      };
+      list.forEach((x, i) => f(x, i + 1, String(x)));
+      st.cur = -1; st.prev = null;
+      rec.push(23, `탐색이 끝났습니다. array[${NUMBER}] = ${arr[NUMBER]} (${NUMBER} = ${expr[NUMBER]})이라 반환값은 ${arr[NUMBER]}이고, 실제 실행 결과와 같습니다.`, st, vars());
+      return rec.frames;
+    },
+    draw(f) {
+      const s = f.s;
+      return arraySvg(s.arr.slice(1), {
+        base: 1,
+        caption: s.cur > 0 ? `${s.cur} = ${s.expr[s.cur]}  (N ${s.arr[s.cur]}개${s.prev != null ? `, 전에는 ${s.prev}개` : ''})` : `칸 = 그 수를 만드는 데 쓴 N의 최소 개수`,
+        cls: i => i + 1 === s.cur ? 'cur' : i + 1 === NUMBER ? 'path' : s.arr[i + 1] != null ? 'vis' : 'blank',
+      });
+    },
+  };
+}
+
+// ───────── 고고학 최고의 발견 ─────────
+{
+  const G = [[3, 2], [1, 3]], n = G.length, ARW = ['↑', '→', '↓', '←'], HR = ['12시', '3시', '6시', '9시'];
+
+  SIMS['Solution_고고학최고의발견'] = {
+    url: 'https://school.programmers.co.kr/learn/courses/30/lessons/131702',
+    summary: `n×n 시계의 바늘을 90도씩 돌리면 상하좌우로 붙은 시계도 같이 돌아갑니다. 모든 바늘이 12시를 가리키게 하는 최소 조작 횟수를 구합니다.`,
+    idea: `첫 줄을 각각 몇 번 돌릴지(0~3번)만 정하면 나머지는 자동으로 정해집니다. 윗칸을 12시로 맞출 수 있는 건 바로 아래 칸뿐이라, 둘째 줄부터는 윗칸에 필요한 만큼만 돌립니다. 끝까지 내려간 뒤 마지막 줄이 모두 12시면 성공입니다.`,
+    call: `new Solution_고고학최고의발견().solution(new int[][]{{3, 2}, {1, 3}})`,
+    input: `clockHands = [[3, 2], [1, 3]]`,
+    output: '5',
+    inputNote: `0 = 12시, 1 = 3시, 2 = 6시, 3 = 9시. 2×2라 첫 줄의 경우는 4 × 4 = 16가지입니다.`,
+    ranges: [[5, 51]],
+    legend: [['path', '12시를 가리키는 시계'], ['cur', '첫 줄에서 돌린 시계'], ['trybad2', '맞추지 못한 마지막 줄']],
+    gen() {
+      const st = { h: G.map(r => [...r]), rot: G.map(r => r.map(() => 0)), row: -1, fail: false, best: null, c: 0 };
+      const rec = recorder();
+      let min = Infinity;
+      const vars = () => [['조작 수', st.c], ['min', min === Infinity ? '∞' : min]];
+      const op = (h, r, c, k) => [[r, c], [r - 1, c], [r + 1, c], [r, c - 1], [r, c + 1]].forEach(([y, x]) => { if (y >= 0 && y < n && x >= 0 && x < n) h[y][x] = (h[y][x] + k) % 4; });
+      rec.push(7, `처음 시계는 ${G.flat().map(v => HR[v]).join(', ')} 방향입니다. 첫 줄 두 시계를 각각 0~3번 돌리는 16가지를 모두 해 봅니다.`, st, vars());
+      for (let a = 0; a < 4; a++) for (let b = 0; b < 4; b++) {
+        const h = G.map(r => [...r]), rot = G.map(r => r.map(() => 0));
+        op(h, 0, 0, a); op(h, 0, 1, b); rot[0] = [a, b];
+        Object.assign(st, { h: h.map(r => [...r]), rot: rot.map(r => [...r]), row: 0, fail: false, c: a + b });
+        rec.push(14, `첫 줄: 왼쪽을 ${a}번, 오른쪽을 ${b}번 돌렸습니다. 이제 아래 줄이 윗칸을 12시로 맞춥니다.`, st, vars());
+        let c = a + b;
+        for (let x = 0; x < n; x++) { const k = (4 - h[0][x]) % 4; op(h, 1, x, k); rot[1][x] = k; c += k; }
+        const ok = h[1].every(v => v === 0);
+        Object.assign(st, { h, rot, row: 1, fail: !ok, c });
+        if (ok && c < min) { min = c; st.best = [a, b]; }
+        rec.push(ok ? 35 : 33, ok ? `둘째 줄을 ${rot[1].join('번, ')}번 돌리자 모든 바늘이 12시입니다. 조작 ${a} + ${b} + ${rot[1].join(' + ')} = ${J(c, '으로/로')} 성공해서 min = ${min}입니다.` : `둘째 줄을 ${rot[1].join('번, ')}번 돌려 윗줄은 맞췄지만, 마지막 줄이 ${h[1].map(v => HR[v]).join(', ')}라 실패입니다.`, st, vars());
+      }
+      st.row = -1; st.fail = false;
+      rec.push(8, `16가지 중 성공한 경우는 첫 줄을 ${st.best.join('번, ')}번 돌린 경우뿐이고, 반환값은 ${min}입니다. 실제 실행 결과와 같습니다.`, st, vars());
+      return rec.frames;
+    },
+    draw(f) {
+      const s = f.s, S = 72, X0 = 60, Y0 = 34;
+      let o = `<text class="cap" x="4" y="18">${s.row < 0 ? '처음 상태' : s.row === 0 ? '첫 줄을 돌린 뒤' : '둘째 줄까지 돌린 뒤'}</text>`;
+      for (let r = 0; r < n; r++) {
+        o += `<text class="cap" x="4" y="${Y0 + r * S + S / 2}">${r + 1}행</text>`;
+        for (let c = 0; c < n; c++) {
+          const v = s.row < 0 ? G[r][c] : s.h[r][c], x = X0 + c * S, y = Y0 + r * S;
+          const cls = s.row >= 1 && r === n - 1 && s.fail && v !== 0 ? 'trybad2' : v === 0 ? 'path' : s.row === 0 && r === 0 && s.rot[0][c] ? 'cur' : '';
+          o += `<g class="ac ${cls}"><rect x="${x + 3}" y="${y + 3}" width="${S - 6}" height="${S - 6}" rx="12"/><text x="${x + S / 2}" y="${y + S / 2 + 2}" text-anchor="middle" style="font-size:24px">${ARW[v]}</text><text x="${x + S / 2}" y="${y + S - 14}" text-anchor="middle" style="font-size:12px">${HR[v]}</text></g>`;
+          if (s.row >= r) o += `<text class="cn" x="${x + S - 10}" y="${y + 20}" text-anchor="end">${s.rot[r][c]}번</text>`;
+        }
+      }
+      return `<svg class="anim-svg" viewBox="0 0 ${X0 + n * S + 260} ${Y0 + n * S + 8}" role="img" aria-label="시계 행렬">${o}</svg>`;
+    },
+  };
+}
+
+// ───────── 블록 이동하기 ─────────
+{
+  const B = [[0, 0, 1, 1, 1], [0, 0, 0, 0, 1], [1, 1, 0, 0, 1], [1, 1, 1, 0, 0], [1, 1, 1, 0, 0]], n = B.length;
+  const nm = ([x, y, t]) => t === 0 ? `(${x + 1},${y + 1})-(${x + 1},${y + 2}) 가로` : `(${x + 1},${y + 1})-(${x + 2},${y + 1}) 세로`;
+
+  SIMS['Solution_블록이동하기'] = {
+    url: 'https://school.programmers.co.kr/learn/courses/30/lessons/60063',
+    summary: `N×N 지도에서 두 칸짜리 로봇을 (1,1)-(1,2) 가로 상태에서 출발시켜, 한 칸이라도 (N,N)에 닿게 하는 최소 시간을 구합니다. 한 칸 이동과 90도 회전이 각각 1초이고, 회전할 때는 쓸고 지나가는 대각선 칸도 비어 있어야 합니다.`,
+    idea: `로봇 상태를 (왼쪽 또는 위쪽 칸의 위치, 가로/세로)로 나타내고 BFS로 퍼뜨립니다. 가로 상태는 위·아래로, 세로 상태는 왼쪽·오른쪽으로 회전할 수 있고, 회전 축을 어느 칸으로 하느냐에 따라 새 상태가 두 개씩 생깁니다. 목적지에 닿는 상태를 큐에 넣는 순간 그 시간이 답입니다.`,
+    call: `new Solution_블록이동하기().solution(new int[][]{${B.map(r => `{${r.join(', ')}}`).join(', ')}})`,
+    input: `board = [${B.map(r => `[${r.join(', ')}]`).join(',\n         ')}]`,
+    output: '7',
+    inputNote: `좁은 길이 두 번 꺾여 있어서, 오른쪽 아래까지 가려면 가로 → 세로 → 가로로 회전해야 합니다.`,
+    ranges: [[14, 47], [75, 87]],
+    legend: [['cur', '지금 꺼낸 로봇'], ['fresh', '이번에 큐에 넣은 상태'], ['vis', '이미 방문한 상태'], ['path', '최단 경로']],
+    gen() {
+      const K = (x, y, t) => `${x},${y},${t}`, vis = new Map(), q = [[0, 0, 0, 0]];
+      vis.set(K(0, 0, 0), null);
+      const st = { cur: null, added: [], seen: [[0, 0, 0]], path: [], step: -1 };
+      const rec = recorder();
+      const vars = () => [['큐', q.length ? q.map(s => `${s[2] ? '세로' : '가로'}(${s[0] + 1},${s[1] + 1})`).join(' ') : '비어 있음'], ['시간', st.cur ? st.cur[3] : 0]];
+      rec.push(20, `처음 로봇은 ${nm([0, 0, 0])} 상태로 큐에 들어갑니다.`, st, vars());
+      const dx = [1, -1, 0, 0], dy = [0, 0, 1, -1];
+      let ans = -1, endLine = 26, goal = null;
+      const off = (cur, x, y, t, how) => { if (vis.has(K(x, y, t))) return; vis.set(K(x, y, t), cur); q.push([x, y, t, cur[3] + 1]); st.added.push([x, y, t, how]); st.seen.push([x, y, t]); };
+      while (q.length) {
+        const cur = q.shift(), [x, y, t, c] = cur; st.cur = cur; st.added = [];
+        let done = false, ln;
+        if (t === 0) {
+          for (let i = 0; i < 4 && !done; i++) { const nx = x + dx[i], ny = y + dy[i]; if (nx >= n || nx < 0 || ny >= n - 1 || ny < 0 || vis.has(K(nx, ny, 0)) || B[nx][ny] || B[nx][ny + 1]) continue; off(cur, nx, ny, 0, '이동'); if (nx === n - 1 && ny === n - 2) { done = true; goal = [nx, ny, 0]; } }
+          ln = done ? 26 : 25;
+          if (!done && !(x <= 0 || B[x - 1][y] || B[x - 1][y + 1])) { off(cur, x - 1, y, 1, '위로 회전'); off(cur, x - 1, y + 1, 1, '위로 회전'); ln = 29; }
+          if (!done && !(x >= n - 1 || B[x + 1][y] || B[x + 1][y + 1])) { off(cur, x, y, 1, '아래로 회전'); off(cur, x, y + 1, 1, '아래로 회전'); ln = 30; if (x + 1 === n - 1 && y + 1 === n - 1) { done = true; ln = 31; goal = [x, y + 1, 1]; } }
+        } else {
+          for (let i = 0; i < 4 && !done; i++) { const nx = x + dx[i], ny = y + dy[i]; if (nx >= n - 1 || nx < 0 || ny >= n || ny < 0 || vis.has(K(nx, ny, 1)) || B[nx][ny] || B[nx + 1][ny]) continue; off(cur, nx, ny, 1, '이동'); if (nx === n - 2 && ny === n - 1) { done = true; goal = [nx, ny, 1]; } }
+          ln = done ? 36 : 35;
+          if (!done && !(y <= 0 || B[x][y - 1] || B[x + 1][y - 1])) { off(cur, x, y - 1, 0, '왼쪽으로 회전'); off(cur, x + 1, y - 1, 0, '왼쪽으로 회전'); ln = 39; }
+          if (!done && !(y >= n - 1 || B[x][y + 1] || B[x + 1][y + 1])) { off(cur, x, y, 0, '오른쪽으로 회전'); off(cur, x + 1, y, 0, '오른쪽으로 회전'); ln = 40; if (x + 1 === n - 1 && y + 1 === n - 1) { done = true; ln = 41; goal = [x + 1, y, 0]; } }
+        }
+        const addTxt = st.added.length ? st.added.map(a => `${a[3]} → ${nm(a)}`).join(', ') : '새로 갈 수 있는 상태가 없습니다';
+        rec.push(ln, `${c}초: ${nm(cur)} 꺼냄. ${addTxt}${done ? `. 목적지에 닿았으니 ${c + 1}초가 답입니다.` : '.'}`, st, vars());
+        if (done) { ans = c + 1; endLine = ln; break; }
+      }
+      const path = []; for (let s = [...goal, ans]; s; s = vis.get(K(s[0], s[1], s[2]))) path.unshift(s);
+      st.cur = null; st.added = [];
+      path.forEach((p, k) => { st.path = path.slice(0, k + 1); st.step = k; rec.push(46, k === 0 ? `찾은 최단 경로를 처음부터 따라가 봅니다. 0초: ${nm(p)}` : `${k}초: ${nm(p)}`, st, vars()); });
+      rec.push(14, `반환값 ${ans}이 실제 실행 결과와 같습니다.`, st, vars());
+      return rec.frames;
+    },
+    draw(f) {
+      const s = f.s, S = 56, O = 6;
+      let o = '';
+      for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) {
+        o += `<g class="ac ${B[r][c] ? 'wall' : ''}"><rect x="${O + c * S + 1.5}" y="${O + r * S + 1.5}" width="${S - 3}" height="${S - 3}" rx="6"/></g>`;
+        if (r === n - 1 && c === n - 1) o += `<text class="cn" x="${O + c * S + S / 2}" y="${O + r * S + S - 8}" text-anchor="middle">도착</text>`;
+      }
+      const bot = ([x, y, t], cls, pad, label = '') => {
+        const w = t === 0 ? 2 * S : S, h = t === 0 ? S : 2 * S, X = O + y * S + pad, Y = O + x * S + pad;
+        return `<g class="ac ${cls}"><rect x="${X}" y="${Y}" width="${w - 2 * pad}" height="${h - 2 * pad}" rx="${S / 2 - pad}"/>${label ? `<text x="${X + (w - 2 * pad) / 2}" y="${Y + (h - 2 * pad) / 2 + 5}" text-anchor="middle">${label}</text>` : ''}</g>`;
+      };
+      if (s.step >= 0) {
+        s.path.forEach((p, k) => { if (k < s.path.length - 1) o += bot(p, 'pathsoft', 12); });
+        o += bot(s.path[s.path.length - 1], 'path', 8, `${s.step}초`);
+      } else {
+        s.seen.forEach(p => { if (!s.added.some(a => a[0] === p[0] && a[1] === p[1] && a[2] === p[2])) o += bot(p, 'vis', 14); });
+        s.added.forEach(p => { o += bot(p, 'fresh', 10); });
+        if (s.cur) o += bot(s.cur, 'cur', 8, `${s.cur[3]}초`);
+      }
+      return `<svg class="anim-svg" viewBox="0 0 ${2 * O + n * S} ${2 * O + n * S}" role="img" aria-label="로봇 지도">${o}</svg>`;
+    },
+  };
+}
+
+// ───────── 광고 삽입 ─────────
+{
+  const PLAY = 12, ADV = 4, LOGS = [[1, 6], [3, 9], [5, 11], [7, 10]];
+  const T = s => `00:00:${String(s).padStart(2, '0')}`;
+
+  SIMS['Solution_광고삽입'] = {
+    url: 'https://school.programmers.co.kr/learn/courses/30/lessons/72414',
+    summary: `동영상 길이, 광고 길이, 시청자들의 재생 구간 기록이 주어질 때, 광고 구간 동안 시청자들의 누적 재생 시간이 가장 큰 광고 시작 시각(같으면 가장 빠른 시각)을 구합니다.`,
+    idea: `시간을 초 단위 칸으로 보고, 재생 시작 칸에 +1, 끝 칸에 -1을 적은 뒤 누적합을 내면 칸마다 시청자 수가 나옵니다. 광고 길이만큼의 창을 한 칸씩 밀면서 빠지는 칸을 빼고 들어오는 칸을 더하면 모든 시작 시각의 누적 재생 시간을 한 번씩만 계산하면 됩니다.`,
+    call: `new Solution_광고삽입().solution("${T(PLAY)}", "${T(ADV)}", new String[]{${LOGS.map(([a, b]) => `"${T(a)}-${T(b)}"`).join(', ')}})`,
+    input: `play_time = "${T(PLAY)}"\nadv_time = "${T(ADV)}"\nlogs = [${LOGS.map(([a, b]) => `"${T(a)}-${T(b)}"`).join(',\n        ')}]`,
+    output: T(5),
+    inputNote: `동영상 12초, 광고 4초. 재생 기록 4개가 5~10초 부근에서 겹칩니다.`,
+    ranges: [[21, 44]],
+    legend: [['fresh', '지금 보는 기록 · 칸'], ['cur', '광고 창'], ['path', '지금까지 가장 좋은 창']],
+    gen() {
+      const count = Array(PLAY + 1).fill(0);
+      const st = { count, phase: 'diff', log: -1, win: -1, best: -1, sum: 0, max: 0, out: -1, inn: -1 };
+      const rec = recorder();
+      const vars = () => [['sum', st.phase === 'slide' || st.phase === 'end' ? st.sum : '-'], ['max', st.phase === 'slide' || st.phase === 'end' ? st.max : '-'], ['start', st.best >= 0 ? st.best : '-']];
+      rec.push(22, `0~12초 칸을 만듭니다. count[t]는 t초부터 1초 동안 보고 있던 시청자 수가 됩니다.`, st, vars());
+      LOGS.forEach(([a, b], k) => { st.log = k; count[a] += 1; count[b] -= 1; rec.push(25, `${k + 1}번 기록 ${a}~${b}초: count[${a}]에 +1, count[${b}]에 -1을 적습니다.`, st, vars()); });
+      st.log = -1;
+      for (let i = 1; i <= PLAY; i++) count[i] += count[i - 1];
+      st.phase = 'prefix';
+      rec.push(28, `앞에서부터 누적합을 내면 칸마다 시청자 수가 됩니다: ${count.join(' ')}.`, st, vars());
+      st.phase = 'slide'; st.win = 0; st.sum = count.slice(0, ADV).reduce((x, y) => x + y, 0); st.max = st.sum; st.best = 0;
+      rec.push(33, `처음 창(0~${ADV - 1}초)의 합은 ${count.slice(0, ADV).join(' + ')} = ${st.sum}입니다. 일단 이것이 최대입니다.`, st, vars());
+      for (let i = 1; i + ADV - 1 <= PLAY; i++) {
+        st.win = i; st.out = i - 1; st.inn = i + ADV - 1;
+        const prev = st.sum; st.sum = prev - count[i - 1] + count[i + ADV - 1];
+        const up = st.sum > st.max;
+        if (up) { st.max = st.sum; st.best = i; }
+        rec.push(up ? 40 : 37, `시작 ${i}초: ${prev} - ${count[i - 1]}(${i - 1}초) + ${count[i + ADV - 1]}(${i + ADV - 1}초) = ${st.sum}. ${up ? `최대를 넘어서 start = ${i}로 바꿉니다.` : `최대 ${st.max}보다 크지 않아 그대로 둡니다.`}`, st, vars());
+      }
+      st.phase = 'end'; st.win = st.best; st.out = st.inn = -1;
+      rec.push(43, `가장 좋은 시작은 ${st.best}초(누적 ${st.max}초)이고, 반환값 "${T(st.best)}"이 실제 실행 결과와 같습니다.`, st, vars());
+      return rec.frames;
+    },
+    draw(f) {
+      const s = f.s, S = 40, LX = 54, Y0 = 26, RH = 22;
+      let o = '';
+      for (let t = 0; t <= PLAY; t++) o += `<text class="cn" x="${LX + t * S + S / 2}" y="16" text-anchor="middle">${t}</text>`;
+      LOGS.forEach(([a, b], k) => {
+        const y = Y0 + k * RH;
+        o += `<text class="cap" x="4" y="${y + 14}" style="font-size:12px">${k + 1}번</text>`;
+        o += `<g class="ac ${s.log === k ? 'fresh' : 'vis'}"><rect x="${LX + a * S + 3}" y="${y + 3}" width="${(b - a) * S - 6}" height="${RH - 6}" rx="8"/></g>`;
+      });
+      const y = Y0 + LOGS.length * RH + 16;
+      o += `<text class="cap" x="4" y="${y + 25}">count</text>`;
+      const lo = s.win, hi = s.win + ADV - 1;
+      for (let t = 0; t <= PLAY; t++) {
+        const inWin = s.win >= 0 && t >= lo && t <= hi, inBest = s.best >= 0 && t >= s.best && t < s.best + ADV;
+        const cls = s.phase === 'diff' ? (s.log >= 0 && (LOGS[s.log][0] === t || LOGS[s.log][1] === t) ? 'fresh' : '') : s.phase === 'end' ? (inBest ? 'path' : '') : inWin ? 'cur' : inBest ? 'pathsoft' : t === s.out ? 'dead' : '';
+        const v = s.count[t];
+        o += `<g class="ac ${cls}"><rect x="${LX + t * S + 1.5}" y="${y}" width="${S - 3}" height="${S - 3}" rx="6"/><text x="${LX + t * S + S / 2}" y="${y + S / 2 + 3}" text-anchor="middle">${s.phase === 'diff' && v > 0 ? '+' + v : v}</text></g>`;
+      }
+      if (s.win >= 0) o += `<text class="cap" x="${LX + lo * S}" y="${y + S + 22}">${s.phase === 'end' ? '광고 위치' : '광고 창'} ${lo}~${hi + 1}초 · 합 ${s.phase === 'end' ? s.max : s.sum}</text>`;
+      return `<svg class="anim-svg" viewBox="0 0 ${LX + (PLAY + 1) * S + 6} ${y + S + 32}" role="img" aria-label="재생 기록과 시청자 수">${o}</svg>`;
+    },
+  };
+}
+
+// ───────── 카드 짝 맞추기 ─────────
+{
+  const B0 = [[1, 0, 0, 0], [0, 2, 0, 0], [0, 0, 0, 1], [2, 0, 0, 0]], R0 = 0, C0 = 3;
+  const dx = [1, -1, 0, 0], dy = [0, 0, 1, -1];
+  const P = ([r, c]) => `(${r},${c})`;
+  // 풀이와 같은 순서로 DFS를 돌리며, min이 줄어든 순간의 경로를 기록한다
+  function solve() {
+    const B = B0.map(r => [...r]), vis = new Map(), path = [], imp = [];
+    let all = 0, cnt = 0, min = Infinity, calls = 0;
+    B.flat().forEach(v => { if (v) { all |= 1 << (v - 1); cnt++; } });
+    const V = (r, c, b) => vis.get(`${r},${c},${b}`) ?? Infinity;
+    const ctrl = (r, c, i) => { let nr = r, nc = c; for (;;) { nr += dx[i]; nc += dy[i]; if (nr < 0 || nc < 0 || nr >= 4 || nc >= 4) { nr -= dx[i]; nc -= dy[i]; break; } if (B[nr][nc]) break; } return [nr, nc]; };
+    const match = (r, c) => {
+      const card = B[r][c], seen = new Set([`${r},${c}`]), q = [[r, c, 0]];
+      while (q.length) {
+        const cur = q.shift();
+        const nexts = [...[0, 1, 2, 3].map(i => [dx[i] + cur[0], dy[i] + cur[1]]).filter(([a, b]) => a >= 0 && b >= 0 && a < 4 && b < 4), ...[0, 1, 2, 3].map(i => ctrl(cur[0], cur[1], i))];
+        for (const [nr, nc] of nexts) { if (seen.has(`${nr},${nc}`)) continue; if (B[nr][nc] === card) return { goal: [nr, nc], move: cur[2] + 1, card }; q.push([nr, nc, cur[2] + 1]); seen.add(`${nr},${nc}`); }
+      }
+    };
+    const f = (bit, r, c, move) => {
+      calls++;
+      if (bit === all) { if (move < min) { min = move; imp.push({ min, path: path.map(p => ({ ...p })) }); } return; }
+      if (V(r, c, bit) <= move) return;
+      vis.set(`${r},${c},${bit}`, move);
+      if (B[r][c]) {
+        const p = match(r, c); B[r][c] = 0; B[p.goal[0]][p.goal[1]] = 0;
+        path.push({ t: 'm', from: [r, c], to: p.goal, k: p.move, card: p.card }); f(bit | (1 << (p.card - 1)), p.goal[0], p.goal[1], move + p.move); path.pop();
+        B[r][c] = p.card; B[p.goal[0]][p.goal[1]] = p.card;
+      }
+      for (let i = 0; i < 4; i++) { const nr = dx[i] + r, nc = dy[i] + c; if (nr < 0 || nc < 0 || nr >= 4 || nc >= 4 || V(nr, nc, bit) <= move + 1) continue; path.push({ t: 'a', from: [r, c], to: [nr, nc] }); f(bit, nr, nc, move + 1); path.pop(); }
+      for (let i = 0; i < 4; i++) { const [nr, nc] = ctrl(r, c, i); if (V(nr, nc, bit) <= move + 1) continue; path.push({ t: 'c', from: [r, c], to: [nr, nc] }); f(bit, nr, nc, move + 1); path.pop(); }
+    };
+    f(0, R0, C0, 0);
+    return { cnt, min, calls, imp };
+  }
+  const desc = p => p.t === 'a' ? `방향키 ${P(p.to)}` : p.t === 'c' ? `Ctrl+방향키 ${P(p.to)}` : `${p.card}번 카드 뒤집고 짝 ${P(p.to)}까지 ${p.k}번 이동`;
+  const cost = p => p.t === 'm' ? p.k : 1;
+
+  SIMS['Solution_카드짝맞추기'] = {
+    url: 'https://school.programmers.co.kr/learn/courses/30/lessons/72415',
+    summary: `4×4 판에 같은 그림 카드가 두 장씩 있습니다. 커서를 방향키(1칸) 또는 Ctrl+방향키(그 방향의 가장 가까운 카드나 끝 칸)로 움직이고 Enter로 뒤집어 짝을 맞출 때, 모든 카드를 없애는 최소 키 조작 수를 구합니다.`,
+    idea: `Enter는 카드마다 한 번씩이라 횟수가 정해져 있으니 이동 횟수만 줄이면 됩니다. (커서 위치, 지금까지 없앤 그림의 비트마스크) 상태로 DFS를 하며 더 적은 이동으로 같은 상태에 온 적이 있으면 되돌아갑니다. 커서가 카드 위에 있으면 그 카드를 뒤집고 BFS로 짝까지 가장 빠른 이동 수를 구해 한 번에 없앱니다.`,
+    call: `new Solution_카드짝맞추기().solution(new int[][]{${B0.map(r => `{${r.join(', ')}}`).join(', ')}}, ${R0}, ${C0})`,
+    input: `board = [${B0.map(r => `[${r.join(', ')}]`).join(',\n         ')}]\nr = ${R0}\nc = ${C0}`,
+    output: '10',
+    inputNote: `카드 두 쌍(1번, 2번)에 커서는 오른쪽 위 (0,3)에서 시작합니다. DFS가 여러 순서를 시도하며 더 짧은 경로를 찾을 때마다 min이 줄어듭니다.`,
+    ranges: [[11, 68]],
+    legend: [['cur', '커서'], ['blank', '빈 칸 (없앤 카드 포함)'], ['try', '방향키 이동 (점선은 Ctrl)'], ['tree', '카드를 뒤집고 짝까지 이동']],
+    gen() {
+      const { cnt, min, calls, imp } = solve();
+      const st = { board: B0.map(r => [...r]), cur: [R0, C0], path: [], hl: -1, start: [R0, C0] };
+      const rec = recorder();
+      let shownMin = '∞', moved = 0;
+      const vars = () => [['min', shownMin], ['이동', moved]];
+      rec.push(23, `카드는 ${cnt}장이라 Enter는 ${cnt}번으로 정해져 있습니다. 이제 이동 횟수의 최솟값만 찾으면 됩니다.`, st, vars());
+      imp.forEach((it, k) => {
+        st.path = it.path; st.hl = -1; shownMin = it.min;
+        rec.push(33, `${k === 0 ? '처음으로' : '더 짧은 경로를'} 찾아 모든 카드를 없앴습니다: ${it.path.map(desc).join(' → ')}. 이동 ${it.path.map(cost).join(' + ')} = ${it.min}번이라 min = ${it.min}입니다.`, st, vars());
+      });
+      const best = imp[imp.length - 1].path;
+      st.path = best;
+      best.forEach((p, k) => {
+        st.hl = k; st.cur = p.to; moved += cost(p);
+        if (p.t === 'm') { st.board[p.from[0]][p.from[1]] = 0; st.board[p.to[0]][p.to[1]] = 0; }
+        rec.push(p.t === 'm' ? 42 : p.t === 'a' ? 51 : 67, `최단 경로 ${k + 1}단계: ${desc(p)}${p.t === 'm' ? `. 두 장이 같아서 사라집니다` : ''}. 지금까지 이동 ${moved}번.`, st, vars());
+      });
+      st.hl = -1;
+      rec.push(28, `DFS는 ${calls}번 호출되었고, 최소 이동은 ${min}번입니다. 이동 ${min} + Enter ${cnt} = ${min + cnt}가 반환값이고, 실제 실행 결과와 같습니다.`, st, vars());
+      return rec.frames;
+    },
+    draw(f) {
+      const s = f.s, S = 70, O = 8, ctr = ([r, c]) => [O + c * S + S / 2, O + r * S + S / 2];
+      let o = `<defs><marker id="karr" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto-start-reverse"><path d="M0,1 L9,5 L0,9 z" class="arrowhead hi"/></marker><marker id="karr2" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto-start-reverse"><path d="M0,1 L9,5 L0,9 z" class="arrowhead"/></marker></defs>`;
+      const board = s.hl < 0 ? B0 : s.board, cur = s.hl < 0 && s.path.length ? [R0, C0] : s.cur;
+      for (let r = 0; r < 4; r++) for (let c = 0; c < 4; c++) {
+        const v = board[r][c], isCur = cur[0] === r && cur[1] === c;
+        o += `<g class="ac ${isCur ? 'cur' : v ? '' : 'blank'}"><rect x="${O + c * S + 2}" y="${O + r * S + 2}" width="${S - 4}" height="${S - 4}" rx="8"/><text x="${O + c * S + S / 2}" y="${O + r * S + S / 2 + 5}" text-anchor="middle">${v || ''}</text></g>`;
+      }
+      s.path.forEach((p, k) => {
+        if (s.hl >= 0 && k > s.hl) return;
+        const [x1, y1] = ctr(p.from), [x2, y2] = ctr(p.to), L = Math.hypot(x2 - x1, y2 - y1) || 1, ux = (x2 - x1) / L, uy = (y2 - y1) / L;
+        const off = p.t === 'm' ? 6 : 0;
+        o += `<g class="ae ${p.t === 'm' ? 'tree' : 'try'}${p.t === 'c' ? ' shaft' : ''}${s.hl >= 0 && k < s.hl ? ' faded' : ''}"><line x1="${x1 + ux * 16 - uy * off}" y1="${y1 + uy * 16 + ux * off}" x2="${x2 - ux * 18 - uy * off}" y2="${y2 - uy * 18 + ux * off}" marker-end="url(#${p.t === 'm' ? 'karr2' : 'karr'})"/></g>`;
+        if (p.t === 'm') o += `<text class="cn" x="${(x1 + x2) / 2 - uy * 18}" y="${(y1 + y2) / 2 + ux * 18 + 4}" text-anchor="middle">+${p.k}</text>`;
+      });
+      return `<svg class="anim-svg" viewBox="0 0 ${2 * O + 4 * S} ${2 * O + 4 * S}" role="img" aria-label="카드 판과 커서 경로">${o}</svg>`;
+    },
+  };
+}
+
+// ───────── 양과 늑대 ─────────
+{
+  const INFO = [0, 1, 0, 1, 0, 1, 0], EDGES = [[0, 1], [0, 2], [1, 3], [2, 4], [3, 5], [5, 6]], n = INFO.length;
+  const POS = [[250, 40], [160, 110], [340, 110], [160, 180], [340, 180], [160, 250], [160, 320]];
+  const KIND = i => INFO[i] ? '늑대' : '양';
+  const setTxt = bit => [...Array(n).keys()].filter(i => bit & (1 << i)).join(', ');
+
+  SIMS['Solution_양과늑대'] = {
+    url: 'https://school.programmers.co.kr/learn/courses/30/lessons/92343',
+    summary: `이진 트리의 노드마다 양이나 늑대가 한 마리 있습니다. 루트에서 출발해 노드를 방문하면 그곳의 동물이 따라오는데, 늑대 수가 양 수 이상이 되면 양이 모두 잡아먹힙니다. 모을 수 있는 양의 최대 수를 구합니다.`,
+    idea: `지금까지 방문한 노드 집합을 비트마스크로 나타냅니다. 집합에 부모가 들어 있고 자신은 아직 없는 노드라면 언제든 갈 수 있으므로, 그런 노드를 하나씩 더해 가며 DFS를 합니다. 늑대가 양 이상이 되면 멈추고, 이미 본 집합이면 다시 보지 않습니다.`,
+    call: `new Solution_양과늑대().solution(new int[]{${INFO.join(', ')}}, new int[][]{${EDGES.map(e => `{${e.join(', ')}}`).join(', ')}})`,
+    input: `info = [${INFO.join(', ')}]\nedges = [${EDGES.map(e => `[${e.join(', ')}]`).join(', ')}]`,
+    output: '3',
+    inputNote: `양은 0, 2, 4, 6번에 있습니다. 6번 양은 늑대 세 마리(1, 3, 5번) 밑에 있어서 데려올 수 없습니다.`,
+    ranges: [[7, 32]],
+    legend: [['done', '모은 노드'], ['path', '이번에 데려온 노드'], ['curn', '가 봤지만 버린 노드'], ['front', '다음에 갈 수 있는 노드']],
+    gen() {
+      const seen = new Set(), st = { bit: 1, cur: 0, bad: false, sheep: 1, wolf: 0 };
+      const rec = recorder();
+      let max = 0;
+      const vars = () => [['방문 집합', `{${setTxt(st.bit)}}`], ['양 / 늑대', `${st.sheep} / ${st.wolf}`], ['max', max]];
+      const f = (bit, sheep, wolf, cur) => {
+        Object.assign(st, { bit, cur, sheep, wolf, bad: false });
+        if (sheep <= wolf) { st.bad = true; rec.push(17, `${cur}번 늑대까지 가면 양 ${sheep}, 늑대 ${wolf}라 양이 잡아먹힙니다. 이 길은 버립니다.`, st, vars()); return; }
+        if (seen.has(bit)) { st.bad = true; rec.push(17, `{${setTxt(bit)}} 집합은 이미 다른 순서로 와 본 적이 있어서 다시 보지 않습니다.`, st, vars()); return; }
+        max = Math.max(max, sheep); seen.add(bit);
+        rec.push(18, cur === 0 ? `루트 0번에서 양 1마리로 시작합니다.` : `${cur}번 ${KIND(cur)}를 데려와 양 ${sheep}, 늑대 ${wolf}입니다. max = ${max}.`, st, vars());
+        for (const [p, c] of EDGES) {
+          if (bit & (1 << c) || !(bit & (1 << p))) continue;
+          const nb = bit | (1 << c);
+          INFO[c] === 0 ? f(nb, sheep + 1, wolf, c) : f(nb, sheep, wolf + 1, c);
+        }
+      };
+      f(1, 1, 0, 0);
+      Object.assign(st, { bit: 0, cur: -1, bad: false, sheep: 0, wolf: 0 });
+      rec.push(13, `모든 경우를 확인했습니다. 양은 최대 ${max}마리이고, 실제 실행 결과와 같습니다.`, st, vars());
+      return rec.frames;
+    },
+    draw(f) {
+      const s = f.s, has = i => (s.bit & (1 << i)) !== 0;
+      const front = i => !has(i) && EDGES.some(([p, c]) => c === i && has(p));
+      const svg = graphSvg(POS, EDGES.map(([u, v]) => ({ u, v, cls: has(u) && has(v) && !(s.bad && v === s.cur) ? 'tree' : '' })), i => ({ label: `${i}`, cls: i === s.cur ? (s.bad ? 'cmp' : 'goal') : has(i) ? 'done' : front(i) ? 'front' : '' }), 350);
+      const side = POS.map(([x, y], i) => `<text class="cap" x="${x + 28}" y="${y + 5}" style="font-size:13px${INFO[i] ? ';fill:var(--bad)' : ''}">${KIND(i)}</text>`).join('');
+      return svg.replace('</svg>', `${side}</svg>`);
+    },
+  };
+}
+
+// ───────── 등대 ─────────
+{
+  const N = 8, LH = [[1, 2], [2, 3], [3, 4], [3, 5], [5, 6], [6, 7], [6, 8]];
+  const POS = [[40, 150], [115, 150], [190, 150], [190, 250], [265, 150], [340, 150], [420, 80], [420, 220]];
+
+  SIMS['Solution_등대'] = {
+    url: 'https://school.programmers.co.kr/learn/courses/30/lessons/133500',
+    summary: `등대 n개가 n-1개의 뱃길로 이어진 트리입니다. 모든 뱃길의 양 끝 중 적어도 하나는 켜져 있도록 할 때, 켜 두어야 하는 등대의 최소 개수를 구합니다.`,
+    idea: `잎(연결이 하나뿐인 등대)은 끄고 그 이웃을 켜는 것이 항상 손해가 아닙니다. 잎부터 큐에 넣고 하나씩 떼어 내며, 꺼진 등대의 이웃은 켜고 이웃의 남은 연결 수를 줄입니다. 연결이 하나만 남은 이웃은 새 잎이 되어 큐에 들어갑니다. 마지막에 양쪽이 모두 꺼진 뱃길이 남으면 하나를 더 켭니다.`,
+    call: `new Solution_등대().solution(${N}, new int[][]{${LH.map(e => `{${e.join(', ')}}`).join(', ')}})`,
+    input: `n = ${N}\nlighthouse = [${LH.map(e => `[${e.join(', ')}]`).join(', ')}]`,
+    output: '3',
+    inputNote: `1-2-3-5-6으로 이어진 길에 4번, 7번, 8번 잎이 붙어 있습니다. 2, 3, 6번을 켜면 모든 뱃길이 안전합니다.`,
+    ranges: [[26, 58]],
+    legend: [['path', '켜진 등대'], ['cur', '지금 떼어 내는 등대'], ['front', '큐에 있는 등대 (위 숫자 = 남은 연결)']],
+    gen() {
+      const nx = Array.from({ length: N }, () => []), link = Array(N).fill(0), light = Array(N).fill(false), vis = Array(N).fill(false), done = Array(N).fill(false);
+      for (const [a, b] of LH) { nx[a - 1].push(b - 1); link[a - 1]++; nx[b - 1].push(a - 1); link[b - 1]++; }
+      const q = [], st = { link, light, vis, done, cur: -1, q };
+      const rec = recorder();
+      const vars = () => [['큐', q.length ? q.map(i => i + 1).join(' ') : '비어 있음'], ['켜진 등대', light.map((l, i) => l ? i + 1 : 0).filter(Boolean).join(', ') || '없음']];
+      for (let i = 0; i < N; i++) if (link[i] === 1) { q.push(i); vis[i] = true; }
+      rec.push(30, `연결이 하나뿐인 잎 ${q.map(i => i + 1).join(', ')}번을 큐에 넣습니다. 처음에는 모든 등대가 꺼져 있습니다.`, st, vars());
+      while (q.length) {
+        const u = q.shift(); st.cur = u;
+        const changed = [], fresh = [];
+        for (const v of nx[u]) {
+          if (vis[v]) continue;
+          const was = light[v]; light[v] = light[v] || !light[u]; if (!was && light[v]) changed.push(v + 1);
+          link[v]--; if (link[v] === 1) { q.push(v); vis[v] = true; fresh.push(v + 1); }
+        }
+        const nb = nx[u].filter(v => !done[v]).map(v => v + 1);
+        rec.push(38, `${u + 1}번(${light[u] ? '켜짐' : '꺼짐'})을 떼어 냅니다. ${changed.length ? `꺼진 등대 옆이라 ${changed.join(', ')}번을 켭니다. ` : light[u] ? `${u + 1}번이 켜져 있어 이웃은 켤 필요가 없습니다. ` : nb.length ? `이웃 ${nb.join(', ')}번은 이미 켜져 있습니다. ` : '남은 이웃이 없습니다. '}${fresh.length ? `연결이 하나 남은 ${fresh.join(', ')}번이 새 잎이 되어 큐에 들어갑니다.` : ''}`, st, vars());
+        done[u] = true;
+      }
+      st.cur = -1;
+      const cnt = light.filter(Boolean).length, extra = LH.filter(([a, b]) => !light[a - 1] && !light[b - 1]).length;
+      rec.push(56, `켜진 등대는 ${cnt}개이고, 양쪽이 모두 꺼진 뱃길은 ${extra}개라 더 켤 필요가 없습니다. 반환값 ${cnt + extra}이 실제 실행 결과와 같습니다.`, st, vars());
+      return rec.frames;
+    },
+    draw(f) {
+      const s = f.s;
+      return graphSvg(POS, LH.map(([a, b]) => ({ u: a - 1, v: b - 1, cls: s.light[a - 1] || s.light[b - 1] ? 'tree' : '' })), i => ({
+        label: `${i + 1}`,
+        cls: i === s.cur ? 'cur' : s.light[i] ? 'goal' : s.q.includes(i) ? 'front' : s.done[i] ? 'faded' : '',
+        badge: s.done[i] || i === s.cur ? null : `${s.link[i]}`,
+      }), 300);
+    },
+  };
+}
+
+// ───────── 제곱 개수 배열 ─────────
+{
+  const ARR = [3, 2, 4, 1], L = 2, R = 3;
+  const BRR = ARR.flatMap(v => Array(v).fill(v));
+
+  SIMS['Solution_제곱개수배열'] = {
+    url: 'https://school.programmers.co.kr/learn/courses/30/lessons/468380',
+    summary: `arr의 각 수 v를 v개씩 이어 붙여 brr를 만듭니다. brr의 l~r번째 원소 합 K와, 같은 길이의 부분 배열 중 합이 K인 것의 개수 C를 구합니다.`,
+    idea: `brr를 실제로 만들지 않고 누적 개수(sum)에 이분 탐색해 위치가 어느 덩어리에 있는지 찾습니다. 창을 한 칸 밀 때 합은 (오른쪽 끝 값 - 왼쪽 끝 값)만큼 바뀌므로, 양 끝이 덩어리 경계를 넘기 전까지는 합이 등차수열입니다. 그래서 경계까지 한 번에 건너뛰며 그 사이에 K가 나오는지만 계산합니다.`,
+    call: `new Solution_제곱개수배열().solution(new int[]{${ARR.join(', ')}}, ${L}L, ${R}L)`,
+    input: `arr = [${ARR.join(', ')}]\nl = ${L}\nr = ${R}`,
+    output: '[6, 3]',
+    inputNote: `brr = [${BRR.join(', ')}]. 길이 2인 창의 합은 왼쪽부터 6, 6, 5, 4, 6, 8, 8, 8, 5라 합이 6인 창은 3개입니다.`,
+    ranges: [[2, 77]],
+    legend: [['cur', '이번에 보는 창'], ['dep', '건너뛰는 동안 창이 지나는 칸'], ['path', '합이 K인 창']],
+    gen() {
+      const sum = [0]; ARR.forEach(v => sum.push(sum[sum.length - 1] + v));
+      const bs = p => { let lo = 0, hi = sum.length - 1, res = 0; while (lo <= hi) { const m = (lo + hi) >> 1; if (sum[m] < p) lo = m + 1; else { res = m; hi = m - 1; } } return res; };
+      const val = i => sum[i] - sum[i - 1];
+      const gas = (l, r, li, ri) => { if (li === ri) return val(li) * (r - l + 1); let res = 0; for (let i = li + 1; i < ri; i++) res += val(i) * val(i); return res + val(li) * (sum[li] - l + 1) + val(ri) * (r - sum[ri - 1]); };
+      const st = { win: [L, R], span: 0, hits: [] };
+      const rec = recorder();
+      let K = '-', C = 0;
+      const vars = () => [['sum', `[${sum.join(', ')}]`], ['K', K], ['count', C]];
+      const li = bs(L), ri = bs(R); K = gas(L, R, li, ri);
+      rec.push(6, `누적 개수 sum에서 ${J(`l = ${L}`, '은/는')} ${li}번째 덩어리, ${J(`r = ${R}`, '은/는')} ${ri}번째 덩어리에 있습니다. 덩어리별로 (값 × 겹친 칸 수)를 더하면 K = ${K}입니다.`, st, vars());
+      const range = R - L;
+      let idx = 1;
+      while (idx + range <= sum[sum.length - 1]) {
+        const l = idx, r = idx + range, a = bs(l), b = bs(r);
+        const c = Math.min(sum[a] - l + 1, sum[b] - r + 1), s = gas(l, r, a, b), s2 = gas(l + c - 1, r + c - 1, a, b);
+        const sub = Math.abs(val(a) - val(b)), mx = Math.max(s, s2), mn = Math.min(s, s2);
+        let add = 0, hit = [];
+        if (sub === 0 && K === s) { add = c; for (let k = 0; k < c; k++) hit.push(l + k); }
+        else if (sub !== 0 && mx >= K && K >= mn && (mx - K) % sub === 0 && (K - mn) % sub === 0) { add = 1; for (let k = 0; k < c; k++) if (s + k * (val(b) - val(a)) === K) hit.push(l + k); }
+        C += add; st.hits.push(...hit); st.win = [l, r]; st.span = c;
+        const how = c === 1 ? `바로 다음 칸에서 끝이 덩어리 경계를 넘으므로 이 창 하나만 봅니다. 합은 ${s}` : `양 끝이 경계를 넘기 전까지 ${c}칸을 한 번에 봅니다. ${val(b) === val(a) ? `양 끝 값이 같아서 합은 계속 ${s}` : `합은 ${s}에서 ${val(b) - val(a) > 0 ? '+' : ''}${val(b) - val(a)}씩 바뀌어 ${s2}까지`}`;
+        rec.push(add ? (sub === 0 ? 68 : 71) : 73, `시작 ${l}번째: ${how}. ${add ? `${J(`K = ${K}`, '이/가')} 나오므로 count += ${add}.` : `${J(`K = ${K}`, '은/는')} 나오지 않습니다.`}`, st, vars());
+        idx += c;
+      }
+      st.span = 0; st.win = null;
+      rec.push(8, `창을 끝까지 밀었습니다. 반환값 [${K}, ${C}]이 실제 실행 결과와 같습니다.`, st, vars());
+      return rec.frames;
+    },
+    draw(f) {
+      const s = f.s, [l, r] = s.win || [0, -1];
+      return arraySvg(BRR, {
+        base: 1,
+        caption: s.win ? `창 ${l}~${r}번째${s.span > 1 ? `, 오른쪽으로 ${s.span - 1}칸 더 밀어 봄` : ''}` : `합이 K인 창의 시작: ${s.hits.join(', ')}번째`,
+        
+        cls: i => { const p = i + 1; if (s.win && p >= l && p <= r) return 'cur'; if (s.win && p > r && p <= r + s.span - 1) return 'dep'; if (!s.win && s.hits.some(h => p >= h && p <= h + R - L)) return 'path'; return ''; },
+        marks: s.win ? null : Object.fromEntries(s.hits.map(h => [h - 1, ['시작']])),
+      });
+    },
+  };
+}
+
+// ───────── 사라지는 발판 ─────────
+{
+  const B0 = [[1, 1, 1], [1, 1, 0]], A0 = [0, 0], BL0 = [0, 2], MX = 1e6;
+  const P = ([r, c]) => `(${r},${c})`;
+  const res = v => v > 0 ? `A 승 · ${MX - v}번` : `B 승 · ${MX + v}번`;
+
+  SIMS['Solution_사라지는발판'] = {
+    url: 'https://school.programmers.co.kr/learn/courses/30/lessons/92345',
+    summary: `A와 B가 번갈아 상하좌우로 한 칸씩 움직이고, 떠난 발판은 사라집니다. 움직일 곳이 없거나 서 있던 발판이 사라지면 집니다. 이길 수 있는 쪽은 최대한 빨리, 지는 쪽은 최대한 오래 버틸 때 두 캐릭터의 총 이동 횟수를 구합니다.`,
+    idea: `모든 수를 DFS로 따라가는 미니맥스입니다. 결과를 A가 이기면 MAX - 깊이, B가 이기면 -MAX + 깊이로 나타내면, A는 이 값을 가장 크게(빨리 이기거나 오래 버팀), B는 가장 작게 고르기만 하면 됩니다. 마지막에 MAX - |값|이 총 이동 횟수입니다.`,
+    call: `new Solution_사라지는발판().solution(new int[][]{${B0.map(r => `{${r.join(', ')}}`).join(', ')}}, new int[]{${A0.join(', ')}}, new int[]{${BL0.join(', ')}})`,
+    input: `board = [${B0.map(r => `[${r.join(', ')}]`).join(', ')}]\naloc = [${A0.join(', ')}]\nbloc = [${BL0.join(', ')}]`,
+    output: '3',
+    inputNote: `발판 5개짜리 작은 판입니다. A는 (0,0), B는 (0,2)에서 시작합니다. A가 첫 수를 잘못 두면 지고, 잘 두면 3번 만에 이깁니다.`,
+    ranges: [[8, 68]],
+    legend: [['path', '지금 보는 상태'], ['done', '결과가 정해진 상태'], ['front', '결과를 기다리는 상태'], ['wall', '발판 없음']],
+    gen() {
+      const B = B0.map(r => [...r]), a = [...A0], b = [...BL0], dx = [1, -1, 0, 0], dy = [0, 0, 1, -1];
+      const nodes = [], st = { nodes, cur: -1, B: B.map(r => [...r]), a: [...a], b: [...b] };
+      const rec = recorder();
+      const snap = id => { st.cur = id; st.B = B.map(r => [...r]); st.a = [...a]; st.b = [...b]; };
+      const vars = d => [['깊이', d], ['차례', d % 2 === 0 ? 'A' : 'B']];
+      const g = (d, parent, mv) => {
+        const id = nodes.length, f = d % 2 === 0, loc = f ? a : b, who = f ? 'A' : 'B';
+        nodes.push({ parent, d, mv, val: null }); snap(id);
+        rec.push(17, mv ? `${mv}. 이제 ${who} 차례입니다.` : `A는 ${P(a)}, B는 ${P(b)}에서 시작하고 A 차례입니다.`, st, vars(d));
+        const fin = (v, line, why) => { nodes[id].val = v; snap(id); rec.push(line, `${why} → ${res(v)}.`, st, vars(d)); return v; };
+        if (!B[loc[0]][loc[1]]) return fin(f ? -MX + d : MX - d, f ? 25 : 27, `${who}가 서 있던 발판이 방금 사라져 ${who}가 집니다`);
+        let best = f ? -MX : MX;
+        for (let i = 0; i < 4; i++) {
+          const nx = dx[i] + loc[0], ny = dy[i] + loc[1];
+          if (nx < 0 || ny < 0 || nx >= B.length || ny >= B[0].length || !B[nx][ny]) continue;
+          const from = [...loc];
+          B[loc[0]][loc[1]] = 0; loc[0] = nx; loc[1] = ny;
+          const r = g(d + 1, id, `${who}가 ${P(from)}에서 ${P(loc)}로 이동`);
+          loc[0] -= dx[i]; loc[1] -= dy[i]; B[loc[0]][loc[1]] = 1;
+          best = f ? Math.max(best, r) : Math.min(best, r);
+        }
+        if (best === (f ? -MX : MX)) return fin(f ? -MX + d : MX - d, f ? 45 : 64, `${who}가 움직일 칸이 없어 집니다`);
+        const kids = nodes.map((n, k) => n.parent === id ? k : -1).filter(k => k >= 0);
+        return fin(best, f ? 47 : 66, kids.length > 1 ? `${who}는 ${kids.map(k => res(nodes[k].val)).join(', ')} 중 ${who}에게 가장 좋은 쪽을 고릅니다` : `${who}의 수는 하나뿐입니다`);
+      };
+      const v = g(0, -1, null);
+      st.cur = -1;
+      rec.push(11, `최종 값 ${res(v)}. MAX - |값| = ${MX - Math.abs(v)}이 반환값이고, 실제 실행 결과와 같습니다.`, st, [['결과', res(v)]]);
+      // 트리 배치: 잎을 왼쪽부터 놓고 부모는 자식들의 가운데
+      const kids = id => nodes.map((n, k) => n.parent === id ? k : -1).filter(k => k >= 0);
+      let leaf = 0; const X = [];
+      const place = id => { const ks = kids(id); if (!ks.length) X[id] = leaf++; else { ks.forEach(place); X[id] = (X[ks[0]] + X[ks[ks.length - 1]]) / 2; } };
+      place(0);
+      rec.frames.forEach(fr => fr.s.X = X);
+      return rec.frames;
+    },
+    draw(f) {
+      const s = f.s, S = 44, O = 10;
+      let o = '';
+      for (let r = 0; r < B0.length; r++) for (let c = 0; c < B0[0].length; c++) {
+        const isA = s.a[0] === r && s.a[1] === c, isB = s.b[0] === r && s.b[1] === c;
+        o += `<g class="ac ${s.B[r][c] ? '' : 'wall'}"><rect x="${O + c * S + 1.5}" y="${O + 30 + r * S + 1.5}" width="${S - 3}" height="${S - 3}" rx="6"/><text x="${O + c * S + S / 2}" y="${O + 30 + r * S + S / 2 + 5}" text-anchor="middle">${isA && isB ? 'AB' : isA ? 'A' : isB ? 'B' : ''}</text></g>`;
+      }
+      o += `<text class="cap" x="${O}" y="${O + 16}">${s.cur >= 0 ? '이 상태의 판' : '시작 판'}</text>`;
+      const TX = 190, DX = 110, DY = 64, cx = k => TX + s.X[k] * DX, cy = k => 40 + s.nodes[k].d * DY;
+      s.nodes.forEach((n, k) => { if (n.parent >= 0) o += `<g class="ae ${n.val != null ? 'tree' : ''}"><line x1="${cx(n.parent)}" y1="${cy(n.parent) + 16}" x2="${cx(k)}" y2="${cy(k) - 16}"/></g>`; });
+      s.nodes.forEach((n, k) => {
+        o += `<g class="an ${k === s.cur ? 'goal' : n.val != null ? 'done' : 'front'}"><circle cx="${cx(k)}" cy="${cy(k)}" r="16"/><text x="${cx(k)}" y="${cy(k) + 5}" text-anchor="middle" style="font-size:12px">${n.d % 2 === 0 ? 'A' : 'B'}</text></g>`;
+        if (n.val != null) o += `<text class="cn" x="${cx(k) + 22}" y="${cy(k) + 5}" style="${n.val > 0 ? 'fill:var(--accent-ink)' : 'fill:var(--bad)'}">${res(n.val)}</text>`;
+      });
+      const W = TX + (Math.max(...s.X) + 1) * DX, H = 40 + (Math.max(...s.nodes.map(n => n.d)) + 1) * DY;
+      return `<svg class="anim-svg" viewBox="0 0 ${Math.max(W, 520)} ${Math.max(H, 150)}" role="img" aria-label="게임 트리">${o}</svg>`;
+    },
+  };
+}
+
+// ───────── 등산코스 정하기 ─────────
+{
+  const N = 7, PATHS = [[1, 2, 4], [1, 3, 2], [2, 3, 3], [2, 4, 5], [3, 4, 6], [2, 5, 7], [4, 5, 6], [4, 6, 2], [3, 6, 4], [5, 6, 5], [5, 7, 6], [6, 7, 3]];
+  const GATES = [1], SUMMITS = [7, 5];
+
+  SIMS['Solution_등산코스정하기'] = {
+    url: 'https://school.programmers.co.kr/learn/courses/30/lessons/118669',
+    summary: `출입구에서 출발해 산봉우리 한 곳만 들렀다가 같은 출입구로 돌아오는 등산코스 중, 쉬지 않고 걷는 가장 긴 구간(intensity)이 가장 작은 코스의 산봉우리 번호와 intensity를 구합니다.`,
+    idea: `돌아오는 길은 올라간 길을 되짚으면 되므로 편도만 보면 됩니다. 다익스트라를 거리의 합 대신 "지나온 등산로 중 최댓값"으로 바꿔, 모든 출입구를 한꺼번에 시작점으로 넣고 돌립니다. 산봉우리에 닿으면 거기서 더 나아가지 않고, 끝나면 산봉우리 중 값이 가장 작은 곳(같으면 번호가 작은 곳)을 고릅니다.`,
+    call: `new Solution_등산코스정하기().solution(${N}, new int[][]{${PATHS.map(p => `{${p.join(', ')}}`).join(', ')}}, new int[]{${GATES.join(', ')}}, new int[]{${SUMMITS.join(', ')}})`,
+    input: `n = ${N}\npaths = [${PATHS.map(p => `[${p.join(', ')}]`).join(', ')}]\ngates = [${GATES.join(', ')}]\nsummits = [${SUMMITS.join(', ')}]`,
+    output: '[7, 4]',
+    inputNote: `출입구는 1번, 산봉우리는 5번과 7번입니다. 1 → 3 → 6 → 7로 가면 가장 긴 구간이 4시간이라 5번보다 7번이 낫습니다.`,
+    ranges: [[19, 58]],
+    legend: [['curn', '지금 꺼낸 지점'], ['done', '처리한 지점'], ['front', '큐에 있는 지점 (위 숫자 = 지금까지의 intensity)'], ['path', '산봉우리']],
+    gen() {
+      const adj = Array.from({ length: N }, () => []);
+      PATHS.forEach(([a, b, w], k) => { adj[a - 1].push([b - 1, w, k]); adj[b - 1].push([a - 1, w, k]); });
+      const cost = Array(N).fill(Infinity), goal = new Set(SUMMITS.map(s => s - 1)), pq = [], from = Array(N).fill(-1);
+      const st = { cost, cur: -1, done: [], tryE: [], from, best: null };
+      const rec = recorder();
+      const fmt = v => v === Infinity ? '∞' : v;
+      const vars = () => [['pq', pq.length ? [...pq].sort((a, b) => a[1] - b[1] || a[0] - b[0]).map(([g, i]) => `${g + 1}(${i})`).join(' ') : '비어 있음'], ['cost', cost.map(fmt).join(' ')]];
+      GATES.forEach(g => { pq.push([g - 1, 0]); cost[g - 1] = 0; });
+      rec.push(30, `출입구 ${GATES.join(', ')}번을 intensity 0으로 큐에 넣습니다. 산봉우리 ${SUMMITS.join(', ')}번에 닿으면 더 나아가지 않습니다.`, st, vars());
+      while (pq.length) {
+        pq.sort((a, b) => a[1] - b[1] || a[0] - b[0]);
+        const [u, iu] = pq.shift(); st.cur = u; st.tryE = [];
+        if (goal.has(u) || iu > cost[u]) {
+          rec.push(37, goal.has(u) ? `${u + 1}번은 산봉우리라 여기서 멈춥니다. 이 봉우리의 intensity는 ${cost[u]}입니다.` : `${u + 1}번(${iu})은 이미 더 작은 값 ${J(cost[u], '으로/로')} 처리해서 건너뜁니다.`, st, vars());
+          continue;
+        }
+        const ups = [];
+        for (const [v, w, k] of adj[u]) {
+          const ni = Math.max(w, iu);
+          if (ni >= cost[v]) continue;
+          cost[v] = ni; from[v] = u; pq.push([v, ni]); ups.push(`${v + 1}번 ${fmt(ni)}`); st.tryE.push(k);
+        }
+        rec.push(41, `${u + 1}번(${iu})을 꺼냅니다. ${ups.length ? `이어진 지점의 값을 max(등산로, ${iu}) 기준으로 줄입니다: ${ups.join(', ')}.` : '더 줄일 수 있는 지점이 없습니다.'}`, st, vars());
+        st.done.push(u);
+      }
+      st.cur = -1; st.tryE = [];
+      const sorted = [...SUMMITS].sort((a, b) => a - b);
+      let g = 0, m = Infinity;
+      for (const s of sorted) if (m > cost[s - 1]) { g = s; m = cost[s - 1]; }
+      const path = []; for (let v = g - 1; v >= 0; v = from[v]) path.unshift(v);
+      st.best = path;
+      rec.push(55, `산봉우리를 번호순으로 보면 ${J(sorted.map(s => `${s}번 ${cost[s - 1]}`).join(', '), '이라/라')} ${g}번이 가장 작습니다. 경로 ${path.map(v => v + 1).join(' → ')}, 반환값 [${g}, ${m}]이 실제 실행 결과와 같습니다.`, st, vars());
+      return rec.frames;
+    },
+    draw(f) {
+      const s = f.s, inPq = i => s.cost[i] !== Infinity && !s.done.includes(i) && i !== s.cur;
+      const onBest = k => { if (!s.best) return false; const [a, b] = PATHS[k]; const ia = s.best.indexOf(a - 1), ib = s.best.indexOf(b - 1); return ia >= 0 && ib >= 0 && Math.abs(ia - ib) === 1; };
+      return graphSvg(GPOS, PATHS.map(([a, b, w], k) => ({ u: a - 1, v: b - 1, w, cls: onBest(k) ? 'try' : s.tryE.includes(k) ? 'try' : '' })), i => ({
+        label: `${i + 1}`,
+        cls: i === s.cur ? 'cmp' : SUMMITS.includes(i + 1) ? 'goal' : s.done.includes(i) ? 'done' : inPq(i) ? 'front' : '',
+        badge: s.cost[i] === Infinity ? null : `${s.cost[i]}`,
+      }), 300);
+    },
+  };
+}
+
+// ───────── 발전소 회로 복구 ─────────
+{
+  const H = 2, GRID = ['@...', '.#..', '....'], PANELS = [[1, 3, 4], [2, 1, 3], [1, 1, 3]], SEQS = [[3, 2]];
+  const n = GRID.length, m = GRID[0].length, k = PANELS.length;
+  const setTxt = bit => `{${[...Array(k).keys()].filter(i => bit & (1 << i)).map(i => i + 1).join(', ')}}`;
+
+  SIMS['Solution_발전소회로복구'] = {
+    url: 'https://school.programmers.co.kr/learn/courses/30/lessons/468375',
+    summary: `여러 층이 같은 격자 구조이고, 다른 층으로는 엘리베이터 칸에서만 (층 차이)초에 갈 수 있습니다. 1번 패널 위치에서 출발해, 안전 순서([a, b] = a를 b보다 먼저)를 지키며 패널 k개를 모두 켜는 최소 시간을 구합니다.`,
+    idea: `먼저 패널 사이의 이동 시간을 표로 만듭니다. 같은 층이면 BFS, 다른 층이면 (엘리베이터까지 + 층 차이 + 엘리베이터에서). 그다음 dp[지금 위치][켠 패널 집합] = 남은 패널을 모두 켜는 최소 시간으로 두고, 선행 패널이 모두 켜진 패널만 골라 가는 비트마스크 DP를 메모이제이션으로 풉니다.`,
+    call: `new Solution_발전소회로복구().solution(${H}, new String[]{${GRID.map(g => `"${g}"`).join(', ')}}, new int[][]{${PANELS.map(p => `{${p.join(', ')}}`).join(', ')}}, new int[][]{${SEQS.map(p => `{${p.join(', ')}}`).join(', ')}})`,
+    input: `h = ${H}\ngrid = [${GRID.map(g => `"${g}"`).join(', ')}]\npanels = [${PANELS.map(p => `[${p.join(', ')}]`).join(', ')}]\nseqs = [${SEQS.map(p => `[${p.join(', ')}]`).join(', ')}]`,
+    output: '8',
+    inputNote: `2층짜리 3×4 격자에 패널 3개가 있습니다. 2번 패널(2층)은 3번 패널을 켠 뒤에만 켤 수 있습니다.`,
+    ranges: [[25, 46]],
+    legend: [['path', '지금 위치한 패널'], ['cur', '켜진 패널'], ['fresh', '아직 꺼진 패널'], ['wall', '폐쇄 구역']],
+    gen() {
+      const dx = [0, 0, 1, -1], dy = [1, -1, 0, 0];
+      const bfs = (sx, sy) => { const t = Array.from({ length: n }, () => Array(m).fill(Infinity)); t[sx][sy] = 0; const q = [[sx, sy]]; while (q.length) { const [x, y] = q.shift(); for (let i = 0; i < 4; i++) { const nx = x + dx[i], ny = y + dy[i]; if (nx < 0 || nx >= n || ny < 0 || ny >= m || t[nx][ny] !== Infinity || GRID[nx][ny] === '#') continue; t[nx][ny] = t[x][y] + 1; q.push([nx, ny]); } } return t; };
+      let ex = 0, ey = 0; GRID.forEach((r, i) => { const j = r.indexOf('@'); if (j >= 0) { ex = i; ey = j; } });
+      const fromE = bfs(ex, ey), pos = PANELS.map(([, r, c]) => [r - 1, c - 1]);
+      const T = Array.from({ length: k }, () => Array(k).fill(0)), how = [];
+      for (let i = 0; i < k; i++) for (let j = i + 1; j < k; j++) {
+        if (PANELS[i][0] === PANELS[j][0]) { T[i][j] = T[j][i] = bfs(...pos[i])[pos[j][0]][pos[j][1]]; how.push(`${i + 1}↔${j + 1}: 같은 층이라 BFS로 ${T[i][j]}초`); }
+        else { const a = fromE[pos[i][0]][pos[i][1]], b = fromE[pos[j][0]][pos[j][1]], d = Math.abs(PANELS[i][0] - PANELS[j][0]); T[i][j] = T[j][i] = a + b + d; how.push(`${i + 1}↔${j + 1}: 엘리베이터까지 ${a} + 층 ${d} + 엘리베이터에서 ${b} = ${T[i][j]}초`); }
+      }
+      const prev = Array(k).fill(0); SEQS.forEach(([a, b]) => { prev[b - 1] |= 1 << (a - 1); });
+      const dp = new Map(), st = { T, cur: 0, bit: 0, memo: [], tab: false };
+      const rec = recorder();
+      const vars = () => [['위치', `${st.cur + 1}번 패널`], ['켠 패널', setTxt(st.bit)]];
+      st.tab = true;
+      rec.push(25, `패널 사이 이동 시간을 먼저 구합니다. ${how.join('. ')}.`, st, vars());
+      const find = (cur, bit) => {
+        if (bit === (1 << k) - 1) return 0;
+        const key = `${cur},${bit}`;
+        if (dp.has(key)) { Object.assign(st, { cur, bit }); rec.push(39, `${cur + 1}번 위치·${setTxt(bit)} 상태는 이미 계산해서 dp 값 ${dp.get(key)}을 그대로 씁니다.`, st, vars()); return dp.get(key); }
+        let best = Infinity; const opts = [];
+        for (let i = 0; i < k; i++) {
+          const c = 1 << i;
+          if (bit & c || (bit & prev[i]) !== prev[i]) continue;
+          const v = find(i, c | bit) + T[i][cur];
+          opts.push(`${i + 1}번으로 ${T[i][cur]} + ${v - T[i][cur]} = ${v}`); best = Math.min(best, v);
+        }
+        dp.set(key, best); st.memo.push([cur, bit, best]); Object.assign(st, { cur, bit });
+        const blocked = [...Array(k).keys()].filter(i => !(bit & (1 << i)) && (bit & prev[i]) !== prev[i]).map(i => i + 1);
+        rec.push(45, `${cur + 1}번 위치, 켠 패널 ${setTxt(bit)}: ${opts.join(', ')}${blocked.length ? ` (${blocked.join(', ')}번은 선행 패널이 아직 꺼져 있어 못 감)` : ''}. dp = ${best}.`, st, vars());
+        return best;
+      };
+      const ans = find(0, 0);
+      Object.assign(st, { cur: 0, bit: 0 });
+      rec.push(31, `출발 상태 dp[1번][{}] = ${ans}이 반환값이고, 실제 실행 결과와 같습니다.`, st, vars());
+      return rec.frames;
+    },
+    draw(f) {
+      const s = f.s, S = 34, FW = m * S + 20;
+      let o = '';
+      for (let fl = 1; fl <= H; fl++) {
+        const X0 = 8 + (fl - 1) * FW, Y0 = 24;
+        o += `<text class="cap" x="${X0}" y="16">${fl}층</text>`;
+        for (let r = 0; r < n; r++) for (let c = 0; c < m; c++) {
+          const ch = GRID[r][c], p = PANELS.findIndex(([pf, pr, pc]) => pf === fl && pr === r + 1 && pc === c + 1);
+          const cls = ch === '#' ? 'wall' : p >= 0 ? (p === s.cur ? 'path' : s.bit & (1 << p) ? 'cur' : 'front') : '';
+          o += `<g class="ac ${cls === 'front' ? 'fresh' : cls}"><rect x="${X0 + c * S + 1.5}" y="${Y0 + r * S + 1.5}" width="${S - 3}" height="${S - 3}" rx="5"/><text x="${X0 + c * S + S / 2}" y="${Y0 + r * S + S / 2 + 5}" text-anchor="middle" style="font-size:14px">${ch === '@' ? '@' : p >= 0 ? p + 1 : ''}</text></g>`;
+        }
+      }
+      const TX = 8 + H * FW + 10, CW = 34;
+      o += `<text class="cap" x="${TX}" y="16">이동 시간</text>`;
+      for (let i = 0; i < k; i++) {
+        o += `<text class="cn" x="${TX + 22 + i * CW + CW / 2}" y="38" text-anchor="middle">${i + 1}</text><text class="cn" x="${TX + 8}" y="${58 + i * 24}" text-anchor="middle">${i + 1}</text>`;
+        for (let j = 0; j < k; j++) o += `<text class="cap" x="${TX + 22 + j * CW + CW / 2}" y="${58 + i * 24}" text-anchor="middle" style="font-size:14px">${s.T[i][j]}</text>`;
+      }
+      const MY = 24 + n * S + 30;
+      o += `<text class="cap" x="8" y="${MY}">계산한 dp (위치, 켠 패널 → 남은 최소 시간)</text>`;
+      s.memo.forEach(([c, b, v], q) => { o += `<text class="cn" x="${8 + (q % 3) * 190}" y="${MY + 22 + Math.floor(q / 3) * 20}"${c === s.cur && b === s.bit ? ' style="font-weight:700;fill:var(--accent-ink)"' : ''}>${c + 1}번, ${setTxt(b)} → ${v}</text>`; });
+      const H2 = MY + 30 + Math.ceil(Math.max(1, s.memo.length) / 3) * 20;
+      return `<svg class="anim-svg" viewBox="0 0 ${Math.max(TX + 22 + k * CW + 8, 580)} ${H2}" role="img" aria-label="층별 격자와 dp">${o}</svg>`;
+    },
+  };
+}
+
+// ───────── 최고 속도 ─────────
+{
+  const CITY = [[0, 0], [8, 4], [2, 4]], ROAD = [[0, 0, 8, 0, 50], [0, 0, 0, 4, 30], [8, 0, 8, 4, 70], [0, 4, 8, 4, 40], [6, 0, 6, 4, 20]];
+  const K = (x, y) => `${x} ${y}`, sp = v => v === Infinity ? '제한 없음' : v;
+
+  SIMS['Solution_최고속도'] = {
+    url: 'https://school.programmers.co.kr/learn/courses/30/lessons/468376',
+    summary: `x축·y축에 평행한 도로들이 만나는 곳에서 서로 이어지고, 도로 정중앙마다 제한 속도 카메라가 있습니다. 1번 도시에서 출발해 일정한 속도로 달릴 때, 각 도시까지 낼 수 있는 최고 속도를 구합니다(카메라를 안 지나면 0).`,
+    idea: `카메라, 도시, 도로 끝, 도로끼리 교차하는 점을 모두 꼭짓점으로 만들고, 도로를 그 점들로 잘라 간선으로 잇습니다. 그다음 다익스트라를 "지나온 카메라 제한 중 최솟값을 최대로"로 바꿔, 속도가 가장 큰 상태부터 꺼내며 퍼뜨립니다. 도시를 처음 꺼낼 때의 속도가 답입니다.`,
+    call: `new Solution_최고속도().solution(new int[][]{${CITY.map(c => `{${c.join(', ')}}`).join(', ')}}, new int[][]{${ROAD.map(r => `{${r.join(', ')}}`).join(', ')}})`,
+    input: `city = [${CITY.map(c => `[${c.join(', ')}]`).join(', ')}]\nroad = [${ROAD.map(r => `[${r.join(', ')}]`).join(',\n        ')}]`,
+    output: '[50, 40]',
+    inputNote: `3번 도시는 바로 위로 가면 카메라 30을 지나지만, 오른쪽으로 크게 돌면 50 → 70 → 40이라 40까지 낼 수 있습니다.`,
+    ranges: [[87, 113]],
+    legend: [['curn', '지금 꺼낸 점'], ['done', '처리한 점'], ['path', '도시 (아래 숫자 = 최고 속도)']],
+    gen() {
+      const pts = new Map(), add = (x, y, o = {}) => { if (!pts.has(K(x, y))) pts.set(K(x, y), { x, y, limit: Infinity, city: -1, adj: [], ...o }); return pts.get(K(x, y)); };
+      ROAD.forEach(([x1, y1, x2, y2, l]) => { const p = add((x1 + x2) >> 1, (y1 + y2) >> 1); p.limit = Math.min(p.limit, l); });
+      CITY.forEach(([x, y], i) => { const p = add(x, y); if (p.city < 0) p.city = i; });
+      ROAD.forEach(a => ROAD.forEach(b => { if (a[1] === a[3] || b[0] === b[2]) return; if (a[0] < b[0] || a[2] > b[2] || a[1] > b[1] || a[3] < b[3]) return; add(a[0], b[1]); }));
+      ROAD.forEach(([x1, y1, x2, y2]) => {
+        add(x1, y1); add(x2, y2);
+        const on = [...pts.values()].filter(p => x1 <= p.x && p.x <= x2 && y1 <= p.y && p.y <= y2).sort((a, b) => a.x - b.x || a.y - b.y);
+        for (let i = 0; i + 1 < on.length; i++) { on[i].adj.push(K(on[i + 1].x, on[i + 1].y)); on[i + 1].adj.push(K(on[i].x, on[i].y)); }
+      });
+      const res = Array(CITY.length - 1).fill(null), vis = new Set(), pq = [[...CITY[0], Infinity]];
+      const st = { vis: [], cur: null, res, speed: {}, pts: [...pts.values()].map(p => [p.x, p.y, p.limit, p.city]) };
+      const rec = recorder();
+      const vars = () => [['pq', pq.length ? [...pq].sort((a, b) => b[2] - a[2]).map(([x, y, v]) => `(${x},${y}) ${v === Infinity ? '∞' : v}`).join(' ') : '비어 있음']];
+      rec.push(92, `카메라 5개, 도시 3개, 도로 끝과 교차점까지 꼭짓점 ${pts.size}개로 도로를 잘랐습니다. 1번 도시에서 속도 제한 없이(∞) 출발합니다.`, st, vars());
+      let count = 0;
+      while (pq.length) {
+        pq.sort((a, b) => b[2] - a[2]);
+        const [x, y, v] = pq.shift(), p = pts.get(K(x, y));
+        if (vis.has(K(x, y))) continue;
+        vis.add(K(x, y)); st.vis.push([x, y]); st.cur = [x, y]; st.speed[K(x, y)] = v;
+        let note = '';
+        if (p.city > 0) { res[p.city - 1] = v === Infinity ? 0 : v; count++; note = ` ${p.city + 1}번 도시에 처음 닿았으니 최고 속도는 ${sp(v)}입니다.`; }
+        const pushed = [];
+        if (count !== CITY.length - 1) for (const q of p.adj) { if (vis.has(q)) continue; const np = pts.get(q), nv = Math.min(np.limit, v); pq.push([np.x, np.y, nv]); pushed.push(`(${np.x},${np.y}) ${nv === Infinity ? '∞' : nv}`); }
+        rec.push(p.city > 0 ? 103 : 107, `(${x},${y})를 속도 ${v === Infinity ? '∞' : v}로 꺼냅니다${p.limit !== Infinity ? ` (카메라 ${p.limit})` : ''}.${note}${count === CITY.length - 1 ? ' 모든 도시에 닿아 멈춥니다.' : pushed.length ? ` 이웃 ${pushed.join(', ')}을 넣습니다.` : ''}`, st, vars());
+        if (count === CITY.length - 1) break;
+      }
+      st.cur = null;
+      rec.push(113, `반환값 [${res.join(', ')}]이 실제 실행 결과와 같습니다.`, st, vars());
+      return rec.frames;
+    },
+    draw(f) {
+      const s = f.s, X = x => 50 + x * 55, Y = y => 250 - y * 52;
+      let o = '';
+      ROAD.forEach(([x1, y1, x2, y2]) => { o += `<g class="ae"><line x1="${X(x1)}" y1="${Y(y1)}" x2="${X(x2)}" y2="${Y(y2)}" style="stroke-width:6;stroke-linecap:round"/></g>`; });
+      s.pts.forEach(([x, y, lim, city]) => {
+        const key = K(x, y), isCur = s.cur && s.cur[0] === x && s.cur[1] === y, done = s.vis.some(([a, b]) => a === x && b === y);
+        const cls = isCur ? 'cmp' : city >= 0 ? 'goal' : done ? 'done' : 'front';
+        const r = lim !== Infinity ? 15 : city >= 0 ? 15 : 7;
+        o += `<g class="an ${cls}"><circle cx="${X(x)}" cy="${Y(y)}" r="${r}"/>${lim !== Infinity ? `<text x="${X(x)}" y="${Y(y) + 5}" text-anchor="middle" style="font-size:11px">${lim}</text>` : city >= 0 ? `<text x="${X(x)}" y="${Y(y) + 5}" text-anchor="middle" style="font-size:12px">${city + 1}</text>` : ''}</g>`;
+        if (city > 0 && s.res[city - 1] != null) o += `<text class="cn" x="${X(x)}" y="${Y(y) + 32}" text-anchor="middle" style="font-weight:700;fill:var(--accent-ink)">${s.res[city - 1] || '0'}</text>`;
+        if (done && !isCur && city < 0 && lim === Infinity && s.speed[key] !== undefined) o += `<text class="cn" x="${X(x) + 10}" y="${Y(y) - 10}">${s.speed[key] === Infinity ? '∞' : s.speed[key]}</text>`;
+      });
+      o += `<text class="cn" x="${X(0) - 34}" y="${Y(0) + 34}">도시 1에서 출발 · 원 안 숫자 = 카메라 제한</text>`;
+      return `<svg class="anim-svg" viewBox="0 0 ${X(8) + 50} ${Y(0) + 46}" role="img" aria-label="도로와 카메라">${o}</svg>`;
+    },
+  };
+}
+
+// ───────── 보물 찾기 ─────────
+{
+  const D = [2, 5, 1, 3, 4, 1], W = D.length, TREASURE = 5, MONEY = 8;
+  const rng = (l, r) => l === r ? `${l + 1}열` : `${l + 1}~${r + 1}열`;
+
+  SIMS['Solution_보물찾기'] = {
+    url: 'https://school.programmers.co.kr/learn/courses/30/lessons/468378',
+    summary: `열마다 파는 비용(깊이)이 다르고, 한 열을 파면 보물이 그 열에 있는지, 아니면 왼쪽인지 오른쪽인지 알려 줍니다. 보물이 어디 있든 money 안에서 반드시 찾아내는 전략으로 excavate를 호출해 보물이 있는 열을 반환합니다.`,
+    idea: `dp[l][r] = 보물이 l~r열 중 어디에 있어도 반드시 찾는 데 드는 최소 비용입니다. 구간 안의 한 열 p를 먼저 파면, 최악의 경우는 depth[p] + max(왼쪽 구간 비용, 오른쪽 구간 비용)입니다. 짧은 구간부터 채우며 가장 싼 p를 choice에 적어 두고, 실제로 팔 때는 choice를 따라 구간을 좁힙니다.`,
+    call: `new Solution_보물찾기().solution(new int[]{${D.join(', ')}}, ${MONEY}, x -> Integer.compare(${TREASURE}, x))`,
+    input: `depth = [${D.join(', ')}]\nmoney = ${MONEY}\n(보물은 ${TREASURE}열에 있음)`,
+    output: String(TREASURE),
+    inputNote: `excavate는 보물 열보다 작은 열을 받으면 1(오른쪽), 큰 열을 받으면 -1(왼쪽), 같으면 0을 돌려줍니다. 어디에 있어도 찾는 최소 비용이 8이라 money를 8로 두었습니다.`,
+    ranges: [[5, 41]],
+    legend: [['cur', '지금 채우는 구간'], ['dep', '참고한 왼쪽·오른쪽 구간'], ['path', '파는 열 / 남은 구간']],
+    gen() {
+      const dp = Array.from({ length: W }, () => Array(W).fill(null)), choice = Array.from({ length: W }, () => Array(W).fill(null));
+      for (let i = 0; i < W; i++) { dp[i][i] = D[i]; choice[i][i] = i; }
+      const st = { dp, choice, cell: null, refs: [], dig: null, lr: null, cost: 0 };
+      const rec = recorder();
+      const vars = () => [['dp[1][6]', dp[0][W - 1] ?? '-'], ['쓴 비용', st.cost]];
+      rec.push(11, `한 열짜리 구간은 그 열을 파면 끝이라 dp[i][i] = depth[i]입니다.`, st, vars());
+      for (let size = 1; size < W; size++) for (let l = 0, r = size; r < W; l++, r++) {
+        let best = Infinity, bp = -1, bl = 0, br = 0;
+        for (let p = l; p <= r; p++) { const a = l < p ? dp[l][p - 1] : 0, b = p < r ? dp[p + 1][r] : 0, c = D[p] + Math.max(a, b); if (c < best) { best = c; bp = p; bl = a; br = b; } }
+        dp[l][r] = best; choice[l][r] = bp; st.cell = [l, r];
+        st.refs = [bp > l ? [l, bp - 1] : null, bp < r ? [bp + 1, r] : null].filter(Boolean);
+        rec.push(22, `${rng(l, r)}: ${bp + 1}열을 먼저 파는 게 가장 쌉니다. ${D[bp]} + max(${bl}, ${br}) = ${best}.`, st, vars());
+      }
+      st.cell = null; st.refs = [];
+      let l = 0, r = W - 1;
+      while (l <= r) {
+        const p = choice[l][r], res = Math.sign(TREASURE - (p + 1));
+        st.cost += D[p]; st.dig = p; st.lr = [l, r];
+        if (res === 0) { rec.push(34, `${rng(l, r)}에서 choice대로 ${p + 1}열을 팝니다(비용 ${D[p]}). 보물이 나왔습니다! 총비용 ${st.cost} ≤ ${MONEY}, ${J(p + 1, '을/를')} 반환하고 실제 실행 결과와 같습니다.`, st, vars()); break; }
+        rec.push(res < 0 ? 36 : 38, `${rng(l, r)}에서 choice대로 ${p + 1}열을 팝니다(비용 ${D[p]}). 보물은 ${res < 0 ? '왼쪽' : '오른쪽'}에 있다고 알려 줍니다.`, st, vars());
+        if (res < 0) r = p - 1; else l = p + 1;
+      }
+      return rec.frames;
+    },
+    draw(f) {
+      const s = f.s, S = 52, X0 = 56, BY = 66;
+      let o = `<text class="cap" x="4" y="16">열별 깊이</text>`;
+      for (let i = 0; i < W; i++) {
+        const x = X0 + i * S, h = D[i] * 10, inLR = s.lr && i >= s.lr[0] && i <= s.lr[1];
+        o += `<g class="ac ${s.dig === i ? 'path' : inLR ? 'pathsoft' : s.lr ? 'blank' : ''}"><rect x="${x + 6}" y="${BY - h}" width="${S - 12}" height="${h}" rx="4"/></g><text class="cn" x="${x + S / 2}" y="${BY + 14}" text-anchor="middle">${i + 1}열 (${D[i]})</text>`;
+      }
+      const TY = BY + 40;
+      o += `<text class="cap" x="4" y="${TY + 4}">dp</text>`;
+      for (let a = 0; a < W; a++) {
+        o += `<text class="cn" x="${X0 - 14}" y="${TY + 18 + a * S + S / 2}" text-anchor="middle">${a + 1}</text>`;
+        for (let b = a; b < W; b++) {
+          const x = X0 + b * S, y = TY + 18 + a * S, v = s.dp[a][b];
+          const cur = s.cell && s.cell[0] === a && s.cell[1] === b, ref = s.refs.some(([p, q]) => p === a && q === b), lr = s.lr && s.lr[0] === a && s.lr[1] === b;
+          o += `<g class="ac ${cur ? 'cur' : ref ? 'dep' : lr ? 'path' : v == null ? 'blank' : ''}"><rect x="${x + 2}" y="${y + 2}" width="${S - 4}" height="${S - 4}" rx="6"/><text x="${x + S / 2}" y="${y + S / 2 + 2}" text-anchor="middle">${v ?? ''}</text>${v != null ? `<text class="cn" x="${x + S - 7}" y="${y + S - 7}" text-anchor="end" style="font-size:10px">${s.choice[a][b] + 1}열</text>` : ''}</g>`;
+        }
+      }
+      for (let b = 0; b < W; b++) o += `<text class="cn" x="${X0 + b * S + S / 2}" y="${TY + 12}" text-anchor="middle">${b + 1}</text>`;
+      return `<svg class="anim-svg" viewBox="0 0 ${X0 + W * S + 8} ${TY + 22 + W * S}" role="img" aria-label="깊이와 구간 dp 표">${o}</svg>`;
+    },
+  };
+}
+
+// ───────── 2차원 동전 뒤집기 ─────────
+{
+  const BEG = [[0, 1, 0, 1], [1, 0, 0, 1], [0, 0, 1, 1]], TGT = [[1, 1, 1, 1], [1, 1, 0, 0], [1, 0, 0, 1]];
+  const R = BEG.length, C = BEG[0].length, bits = b => [...Array(C).keys()].map(j => (b >> j) & 1).join('');
+  const KIND = { base: '기준', same: '같음', flip: '반대 → 뒤집기', bad: '불가능' };
+
+  SIMS['Solution_2차원동전뒤집기'] = {
+    url: 'https://school.programmers.co.kr/learn/courses/30/lessons/131703',
+    summary: `동전을 뒤집을 때는 한 행 전체나 한 열 전체를 한꺼번에 뒤집어야 합니다. 처음 상태를 목표 상태로 만드는 최소 뒤집기 횟수를 구하고, 불가능하면 -1을 반환합니다.`,
+    idea: `처음과 목표가 다른 칸을 1로 표시하면, 어떤 행·열을 뒤집을지는 순서와 상관없이 (행을 뒤집었는지 XOR 열을 뒤집었는지)로 정해집니다. 그래서 모든 행의 "다른 칸 모양"은 첫 행과 같거나 정확히 반대여야 하고, 반대인 행만 뒤집으면 됩니다. 행과 열을 전부 반대로 고르는 경우도 같은 결과라서 둘 중 작은 쪽이 답입니다.`,
+    call: `new Solution_2차원동전뒤집기().solution(new int[][]{${BEG.map(r => `{${r.join(', ')}}`).join(', ')}}, new int[][]{${TGT.map(r => `{${r.join(', ')}}`).join(', ')}})`,
+    input: `beginning = [${BEG.map(r => `[${r.join(', ')}]`).join(', ')}]\ntarget = [${TGT.map(r => `[${r.join(', ')}]`).join(', ')}]`,
+    output: '3',
+    inputNote: `3×4 판입니다. 2행과 1·3열을 뒤집으면 목표가 됩니다.`,
+    ranges: [[2, 30]],
+    legend: [['cur', '처음과 목표가 다른 칸'], ['path', '첫 행과 반대라 뒤집을 행'], ['fresh', '지금 보는 행']],
+    gen() {
+      const st = { row: -1, kind: Array(R).fill(null) };
+      const rec = recorder();
+      let pattern = 0, cCount = 0, rCount = 0;
+      for (let j = 0; j < C; j++) if (BEG[0][j] !== TGT[0][j]) { pattern |= 1 << j; cCount++; }
+      const vars = () => [['pattern', bits(pattern)], ['cCount', cCount], ['rCount', rCount]];
+      st.row = 0; st.kind[0] = 'base';
+      rec.push(12, `첫 행에서 다른 칸은 ${[...Array(C).keys()].filter(j => pattern >> j & 1).map(j => j + 1).join(', ')}열입니다. 첫 행은 그대로 두고 이 열들을 뒤집는다고 정하면 열 ${cCount}번이 필요합니다.`, st, vars());
+      for (let i = 1; i < R; i++) {
+        let bit = 0; for (let j = 0; j < C; j++) if (BEG[i][j] !== TGT[i][j]) bit |= 1 << j;
+        st.row = i;
+        const xor = (1 << C) - 1;
+        if (bit !== pattern && (bit ^ pattern) !== xor) { st.kind[i] = 'bad'; rec.push(23, `${i + 1}행은 첫 행과 같지도, 반대도 아니라 만들 수 없습니다.`, st, vars()); return rec.frames; }
+        if ((bit ^ pattern) === xor) { rCount++; st.kind[i] = 'flip'; rec.push(26, `${i + 1}행의 다른 칸 모양 ${bits(bit)}은 첫 행 ${bits(pattern)}과 정반대라 이 행을 뒤집습니다.`, st, vars()); }
+        else { st.kind[i] = 'same'; rec.push(22, `${i + 1}행의 다른 칸 모양 ${bits(bit)}은 첫 행과 같아서 열 뒤집기만으로 맞춰집니다.`, st, vars()); }
+      }
+      st.row = -1;
+      const a = rCount + cCount, b = R - rCount + C - cCount;
+      rec.push(29, `행 ${rCount} + 열 ${cCount} = ${a}번, 또는 모두 반대로 골라 행 ${R - rCount} + 열 ${C - cCount} = ${b}번. 작은 값 ${Math.min(a, b)}이 반환값이고, 실제 실행 결과와 같습니다.`, st, vars());
+      return rec.frames;
+    },
+    draw(f) {
+      const s = f.s, S = 34;
+      let o = '';
+      const grid = (X0, title, val, cls) => {
+        o += `<text class="cap" x="${X0}" y="16">${title}</text>`;
+        for (let i = 0; i < R; i++) for (let j = 0; j < C; j++) o += `<g class="ac ${cls(i, j)}"><rect x="${X0 + j * S + 1.5}" y="${26 + i * S + 1.5}" width="${S - 3}" height="${S - 3}" rx="6"/><text x="${X0 + j * S + S / 2}" y="${26 + i * S + S / 2 + 5}" text-anchor="middle" style="font-size:14px">${val(i, j)}</text></g>`;
+      };
+      const diff = (i, j) => BEG[i][j] !== TGT[i][j];
+      grid(6, '처음', (i, j) => BEG[i][j], () => '');
+      grid(6 + C * S + 24, '목표', (i, j) => TGT[i][j], () => '');
+      const DX = 6 + 2 * (C * S + 24);
+      grid(DX, '다른 칸', (i, j) => diff(i, j) ? '1' : '', (i, j) => i === s.row ? (diff(i, j) ? 'cur' : 'fresh') : s.kind[i] === 'flip' ? (diff(i, j) ? 'path' : 'pathsoft') : diff(i, j) ? 'cur' : '');
+      for (let i = 0; i < R; i++) if (s.kind[i]) o += `<text class="cn" x="${DX + C * S + 8}" y="${26 + i * S + S / 2 + 5}">${KIND[s.kind[i]]}</text>`;
+      return `<svg class="anim-svg" viewBox="0 0 ${DX + C * S + 110} ${30 + R * S}" role="img" aria-label="동전 판">${o}</svg>`;
+    },
+  };
+}
+
+// ───────── 미로 탈출 명령어 ─────────
+{
+  const N = 3, M = 3, X = 1, Y = 1, RR = 3, CC = 2, K = 5;
+  const NAME = { d: '아래', l: '왼쪽', r: '오른쪽', u: '위' };
+
+  SIMS['Solution_미로탈출명령어'] = {
+    url: 'https://school.programmers.co.kr/learn/courses/30/lessons/150365',
+    summary: `n×m 격자에서 (x, y)부터 (r, c)까지 정확히 k칸 움직여 탈출하는 경로 중, 이동을 d·l·r·u 문자열로 썼을 때 사전순으로 가장 빠른 경로를 구합니다. 불가능하면 "impossible"입니다.`,
+    idea: `거리가 k보다 멀거나, 거리와 k의 홀짝이 다르면 불가능합니다. 가능하면 매 칸마다 사전순으로 빠른 d, l, r, u 순서로 시도해, 그 칸에서 남은 이동 수 안에 도착점까지 갈 수 있는 첫 방향을 고릅니다. 홀짝은 한 칸마다 함께 바뀌므로 거리만 확인하면 됩니다.`,
+    call: `new Solution_미로탈출명령어().solution(${N}, ${M}, ${X}, ${Y}, ${RR}, ${CC}, ${K})`,
+    input: `n = ${N}, m = ${M}\nx = ${X}, y = ${Y}\nr = ${RR}, c = ${CC}\nk = ${K}`,
+    output: 'ddrlr',
+    inputNote: `3×3 격자의 (1,1)에서 (3,2)까지는 3칸이면 가지만 k = 5라서, 2칸을 더 돌아야 합니다.`,
+    ranges: [[2, 39]],
+    legend: [['cur', '현재 위치'], ['path', '탈출 지점'], ['vis', '지나온 칸']],
+    gen() {
+      const dx = [1, 0, 0, -1], dy = [0, -1, 1, 0], ch = ['d', 'l', 'r', 'u'], dist = (a, b) => Math.abs(a - RR) + Math.abs(b - CC);
+      let x = X, y = Y; const ans = [];
+      const st = { x, y, trail: [[x, y]], ans };
+      const rec = recorder();
+      const vars = () => [['경로', ans.join('') || '(빈 문자열)'], ['남은 이동', K - ans.length], ['도착까지 거리', dist(st.x, st.y)]];
+      rec.push(9, `출발 (${X},${Y})에서 탈출 (${RR},${CC})까지 거리는 ${dist(X, Y)}이고 k = ${K}입니다. ${dist(X, Y)} ≤ ${K}이고 둘 다 홀수라 가능합니다.`, st, vars());
+      for (let i = 0; i < K; i++) {
+        const why = [];
+        for (let j = 0; j < 4; j++) {
+          const nx = x + dx[j], ny = y + dy[j];
+          if (nx <= 0 || nx > N || ny <= 0 || ny > M) { why.push(`${ch[j]}는 격자 밖`); continue; }
+          if (dist(nx, ny) > K - i - 1) { why.push(`${ch[j]}로 가면 거리 ${dist(nx, ny)} > 남은 ${K - i - 1}`); continue; }
+          ans.push(ch[j]); x = nx; y = ny; st.x = x; st.y = y; st.trail.push([x, y]);
+          rec.push(19, `${i + 1}번째 이동: ${why.length ? why.join(', ') + '. ' : ''}${ch[j]}(${NAME[ch[j]]})로 (${x},${y})에 갑니다. 남은 ${K - i - 1}번 안에 도착할 수 있습니다.`, st, vars());
+          break;
+        }
+      }
+      rec.push(25, `반환값 "${ans.join('')}"이 실제 실행 결과와 같습니다.`, st, vars());
+      return rec.frames;
+    },
+    draw(f) {
+      const s = f.s, S = 70, O = 8;
+      let o = '';
+      for (let r = 1; r <= N; r++) for (let c = 1; c <= M; c++) {
+        const cur = s.x === r && s.y === c, end = r === RR && c === CC, seen = s.trail.some(([a, b]) => a === r && b === c);
+        o += `<g class="ac ${cur ? 'cur' : end ? 'path' : seen ? 'vis' : ''}"><rect x="${O + (c - 1) * S + 2}" y="${O + (r - 1) * S + 2}" width="${S - 4}" height="${S - 4}" rx="8"/><text x="${O + (c - 1) * S + S / 2}" y="${O + (r - 1) * S + S / 2 + 5}" text-anchor="middle">${r === X && c === Y ? 'S' : end ? 'E' : ''}</text></g>`;
+      }
+      const pt = ([r, c]) => `${O + (c - 1) * S + S / 2},${O + (r - 1) * S + S / 2}`;
+      if (s.trail.length > 1) o += `<polyline points="${s.trail.map(pt).join(' ')}" style="fill:none;stroke:var(--hi);stroke-width:3;stroke-dasharray:6 4"/>`;
+      o += `<text class="cap" x="${O + M * S + 16}" y="${O + 30}" style="font-size:22px">${s.ans.join('') || '·'}</text>`;
+      return `<svg class="anim-svg" viewBox="0 0 ${O * 2 + M * S + 140} ${O * 2 + N * S}" role="img" aria-label="미로 격자">${o}</svg>`;
+    },
+  };
+}
+
+// ───────── 봉인된 주문 ─────────
+{
+  const NN = 29, BANS = ['z', 'ab', 'c', 'ad', 'f'];
+  const idxOf = s => [...s].reduce((r, ch) => r * 26 + ch.charCodeAt(0) - 96, 0);
+
+  SIMS['Solution_봉인된주문'] = {
+    url: 'https://school.programmers.co.kr/learn/courses/30/lessons/389481',
+    summary: `a, b, …, z, aa, ab, …처럼 짧은 것부터, 길이가 같으면 사전순으로 늘어선 주문서에서 bans의 주문을 지웠을 때 n번째 주문을 구합니다.`,
+    idea: `이 순서는 a=1, …, z=26인 26진법과 같아서 주문과 번호를 바로 바꿀 수 있습니다. 지운 주문을 같은 순서로 정렬하면, i번째(0부터) 지운 주문의 번호에서 i를 뺀 값이 "그 앞에 남은 주문 수 + 1"입니다. 이 값이 n 이하인 마지막 위치를 이분 탐색으로 찾아 그 개수만큼 n을 뒤로 밀고, 다시 문자열로 바꿉니다.`,
+    call: `new Solution_봉인된주문().solution(${NN}L, new String[]{${BANS.map(b => `"${b}"`).join(', ')}})`,
+    input: `n = ${NN}\nbans = [${BANS.map(b => `"${b}"`).join(', ')}]`,
+    output: 'ah',
+    inputNote: `지우기 전 29번째 주문은 "ac"입니다. 그 앞에서 c, f, z, ab가 지워져서 실제 답은 네 칸 뒤로 밀립니다. ad도 지워져 있어 한 칸 더 밀립니다.`,
+    ranges: [[4, 51]],
+    legend: [['path', 'mid'], ['cur', 'n번째 앞에 있는 지운 주문'], ['blank', '탐색 범위 밖']],
+    gen() {
+      const sorted = [...BANS].sort((a, b) => a.length - b.length || (a < b ? -1 : a > b ? 1 : 0));
+      const st = { sorted, lo: 0, hi: sorted.length - 1, mid: -1, before: -1, word: '' };
+      const rec = recorder();
+      let result = NN;
+      const vars = () => [['left / right', `${st.lo} / ${st.hi}`], ['result', result]];
+      rec.push(6, `지운 주문을 주문서 순서로 정렬하면 ${sorted.join(', ')}이고, 번호는 ${sorted.map(idxOf).join(', ')}입니다.`, st, vars());
+      while (st.lo <= st.hi) {
+        const mid = (st.lo + st.hi) >> 1, v = idxOf(sorted[mid]) - mid; st.mid = mid;
+        if (v <= NN) { result = NN + mid + 1; st.before = mid; rec.push(25, `mid = ${mid} "${sorted[mid]}": 번호 ${idxOf(sorted[mid])} - ${mid} = ${v} ≤ ${NN}이라 이 주문까지 ${mid + 1}개가 n번째 앞에 있습니다. result = ${NN} + ${mid + 1} = ${result}.`, st, vars()); st.lo = mid + 1; }
+        else { rec.push(27, `mid = ${mid} "${sorted[mid]}": 번호 ${idxOf(sorted[mid])} - ${mid} = ${v} > ${NN}이라 이 주문은 n번째보다 뒤에 있습니다.`, st, vars()); st.hi = mid - 1; }
+      }
+      st.mid = -1;
+      let index = result; const out = [];
+      while (index > 0) {
+        const rem = (index - 1) % 26 + 1; const prev = index; index = Math.floor((index - 1) / 26); out.unshift(String.fromCharCode(96 + rem)); st.word = out.join('');
+        rec.push(48, `원래 번호 ${prev}: (${prev} - 1) % 26 + 1 = ${rem} → '${String.fromCharCode(96 + rem)}'를 앞에 붙이고, 남은 번호는 ${index}입니다.`, st, vars());
+      }
+      rec.push(14, `반환값 "${st.word}"이 실제 실행 결과와 같습니다.`, st, vars());
+      return rec.frames;
+    },
+    draw(f) {
+      const s = f.s, S = 96, X0 = 92;
+      let o = `<text class="cap" x="4" y="18">${s.word ? `원래 번호 → 문자열: "${s.word}"` : '정렬한 지운 주문'}</text>`;
+      [['주문', 52], ['번호', 106], ['번호 - 위치', 132]].forEach(([t, y]) => { o += `<text class="cn" x="4" y="${y}">${t}</text>`; });
+      s.sorted.forEach((w, i) => {
+        const x = X0 + i * S, cls = i === s.mid ? 'path' : i <= s.before ? 'cur' : (i < s.lo || i > s.hi) ? 'blank' : '';
+        o += `<g class="ac ${cls}"><rect x="${x + 3}" y="28" width="${S - 6}" height="40" rx="7"/><text x="${x + S / 2}" y="54" text-anchor="middle">${w}</text></g>`;
+        o += `<text class="cn" x="${x + S / 2}" y="86" text-anchor="middle">위치 ${i}</text><text class="cap" x="${x + S / 2}" y="106" text-anchor="middle" style="font-size:14px">${idxOf(w)}</text><text class="cap" x="${x + S / 2}" y="132" text-anchor="middle" style="font-size:14px">${idxOf(w) - i}</text>`;
+      });
+      return `<svg class="anim-svg" viewBox="0 0 ${X0 + s.sorted.length * S + 8} 146" role="img" aria-label="지운 주문 이분 탐색">${o}</svg>`;
     },
   };
 }

@@ -623,7 +623,7 @@ function renderReview() {
     <div class="card-h"><h2>${isToday ? '오늘의 복습' : '복습할 문제'}</h2><span class="hint">${isToday ? '하루 동안 같은 문제' : '무작위로 고름'}</span></div>
     <div class="card-b">
       <div class="q"><span class="plat">${platName(p)}</span>${p.num != null ? `<span class="muted" style="font-variant-numeric:tabular-nums;font-size:13px">${p.num}번</span>` : ''}
-        ${p.platform === 'boj' && p.num != null ? `<a class="ext" href="https://www.acmicpc.net/problem/${p.num}" target="_blank" rel="noopener">문제 보기 ↗</a>` : ''}</div>
+        ${probUrl(p) ? `<a class="ext" href="${probUrl(p)}" target="_blank" rel="noopener">문제 보기 ↗</a>` : ''}</div>
       <div class="q-title">${esc(p.title)}</div>
       <div class="q-meta">내 풀이: 코드 ${p.loc}줄 · 메서드 ${methods}개${p.loopDepth ? ` · 반복문 최대 ${p.loopDepth}중` : ''}</div>
       <div class="ask">
@@ -937,6 +937,11 @@ function callGraph(p) {
 }
 
 // ───────── 문제별 시뮬레이션 카드 ─────────
+// 원문 주소: 백준은 번호로, 프로그래머스는 시뮬레이션에 적어 둔 url로
+function probUrl(p, sim = SIMS[p.id]) {
+  if (p.platform === 'boj' && p.num != null) return `https://www.acmicpc.net/problem/${p.num}`;
+  return sim?.url || '';
+}
 function simCard(p, sim) {
   const pre = s => `<pre class="sim-pre">${esc(s)}</pre>`;
   return `<div class="card sim-card">
@@ -944,12 +949,12 @@ function simCard(p, sim) {
     <div class="card-b">
       <div class="sim-top">
         <div class="sim-text">
-          <p><b>문제 요약</b> ${esc(sim.summary)}${p.platform === 'boj' && p.num != null ? ` <a class="ext" href="https://www.acmicpc.net/problem/${p.num}" target="_blank" rel="noopener">원문 ↗</a>` : ''}</p>
+          <p><b>문제 요약</b> ${esc(sim.summary)}${probUrl(p, sim) ? ` <a class="ext" href="${probUrl(p, sim)}" target="_blank" rel="noopener">원문 ↗</a>` : ''}</p>
           <p><b>풀이 아이디어</b> ${esc(sim.idea)}</p>
         </div>
         <div class="sim-io">
-          <div><div class="lbl">예시 입력</div>${pre(sim.input)}</div>
-          <div><div class="lbl">내 풀이 실행 결과</div>${pre(sim.output)}</div>
+          <div><div class="lbl">${sim.call ? '예시 매개변수' : '예시 입력'}</div>${pre(sim.input)}</div>
+          <div><div class="lbl">${sim.call ? '내 풀이 반환값' : '내 풀이 실행 결과'}</div>${pre(sim.output)}</div>
           <p class="sim-note">${esc(sim.inputNote)}</p>
         </div>
       </div>
@@ -972,7 +977,7 @@ function renderDetail(p, preTech) {
     <a class="crumb" href="#/list"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>문제 목록</a>
     <div class="detail-head">
       <div class="row1"><span class="plat">${platName(p)}</span>${p.num != null ? `<span class="muted" style="font-variant-numeric:tabular-nums">${p.num}번</span>` : ''}
-        ${p.platform === 'boj' && p.num != null ? `<a class="ext" href="https://www.acmicpc.net/problem/${p.num}" target="_blank" rel="noopener">문제 보기 ↗</a>` : ''}</div>
+        ${probUrl(p) ? `<a class="ext" href="${probUrl(p)}" target="_blank" rel="noopener">문제 보기 ↗</a>` : ''}</div>
       <h1>${esc(p.title)}</h1>
       <div class="facts">
         <span>처음 커밋 <b>${fmtDate(p.first)}</b></span>
