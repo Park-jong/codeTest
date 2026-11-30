@@ -18,7 +18,7 @@ function shuffle(rng, arr) {
 }
 // 숫자·글자 뒤에 붙는 조사를 받침에 맞게 고른다. J(5, '을/를') → "5를", J(3, '으로/로') → "3으로"
 function J(w, pair) {
-  const [a, b] = pair.split('/'), str = String(w), ch = str.replace(/\)+$/, '').slice(-1);
+  const [a, b] = pair.split('/'), str = String(w), ch = str.replace(/[\)\]]+$/, '').slice(-1);
   let batchim = false, rieul = false;
   if (/[0-9]/.test(ch)) { batchim = '01366780'.includes(ch) && ch !== '2'; rieul = '178'.includes(ch); }
   else if (/[가-힣]/.test(ch)) { const k = (ch.charCodeAt(0) - 0xAC00) % 28; batchim = k > 0; rieul = k === 8; }
