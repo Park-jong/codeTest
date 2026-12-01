@@ -1,7 +1,7 @@
 import java.io.*;
 import java.util.StringTokenizer;
 
-public class Main_5631_방사능 {
+public class Main_11724_연결요소의개수 {
     static int[] set;
     static int n;
 
