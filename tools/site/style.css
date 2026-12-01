@@ -335,6 +335,7 @@ a.tf { text-decoration: none; }
 .sw[data-k="curn"] { background: var(--surface); border: 3px solid var(--hi); border-radius: 50%; }
 .sw[data-k="root"] { border: 2.5px solid var(--ink); border-radius: 50%; }
 .sw[data-k="dep"] { background: var(--hi-wash); border: 2px solid var(--hi); }
+.sw[data-k="pathsoft"] { background: var(--hi-wash); border-color: transparent; }
 .sw[data-k="wall"] { background: var(--wall); border-color: var(--wall); }
 .sw[data-k="dead"] { background: var(--grid); border-color: transparent; }
 .sw[data-k="gone"] { opacity: 0.4; }
