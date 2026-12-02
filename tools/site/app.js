@@ -87,15 +87,18 @@ function renderHome() {
   const totalLoc = P.reduce((s, p) => s + p.loc, 0);
 
   app.innerHTML = `
-    <div class="page-head">
-      <div><h1>코딩테스트 풀이 지도</h1>
-      <p class="sub">풀이 파일 ${P.length}개를 분석해 무엇을·어떻게 풀었는지 정리했습니다.</p></div>
-      <span class="muted" style="font-size:13px">분석일 ${fmtDate(D.generatedAt)}</span>
-    </div>
-    <div class="grid kpis" style="margin-bottom:16px">
-      <div class="card kpi"><div class="label">푼 문제</div><div class="value">${P.length}<small>개</small></div><div class="foot">백준 ${boj} · 프로그래머스 ${P.length - boj}</div></div>
-      <div class="card kpi"><div class="label">작성한 코드</div><div class="value">${totalLoc.toLocaleString()}<small>줄</small></div><div class="foot">문제당 평균 ${Math.round(totalLoc / P.length)}줄</div></div>
-    </div>
+    <section class="hero">
+      <h1 class="hero-title">코딩테스트 풀이 지도</h1>
+      <p class="hero-lede">직접 푼 문제 ${P.length}개(백준 ${boj}, 프로그래머스 ${P.length - boj})와 코드 ${totalLoc.toLocaleString()}줄을 분석해, 어떤 기법으로 어떻게 풀었는지 정리했습니다.</p>
+      <dl class="hero-facts">
+        <div><dt>문제당 평균 코드</dt><dd>${Math.round(totalLoc / P.length)}줄</dd></div>
+        <div><dt>분석일</dt><dd>${fmtDate(D.generatedAt)}</dd></div>
+      </dl>
+      <figure class="tmap">
+        <div class="tmap-scroll">${techMapSvg()}</div>
+        <figcaption>점이 클수록 그 기법을 쓴 문제가 많고, 선이 굵을수록 두 기법을 한 풀이에서 함께 쓴 경우가 많습니다. 점을 누르면 그 기법의 문제, 선을 누르면 두 기법을 모두 쓴 문제 목록으로 갑니다.</figcaption>
+      </figure>
+    </section>
     <div class="grid two" style="margin-bottom:16px">
       <div class="card"><div class="card-h"><h2>자주 쓴 기법</h2><span class="hint">누르면 해당 문제만</span></div><div class="card-b"><div class="tech-bars">${techBars()}</div></div></div>
       <div class="side-stack">
@@ -116,9 +119,12 @@ function renderHome() {
       </div>
     </div>`;
 
-  app.querySelectorAll('.tech-row').forEach(b => b.addEventListener('click', () => {
-    resetFilters(); state.techs.add(b.dataset.t); location.hash = '#/list';
-  }));
+  app.querySelectorAll('.tech-row').forEach(b => {
+    b.addEventListener('click', () => { resetFilters(); state.techs.add(b.dataset.t); location.hash = '#/list'; });
+    b.addEventListener('mouseenter', () => focusTechMap(b.dataset.t));
+    b.addEventListener('mouseleave', () => focusTechMap(null));
+  });
+  mountTechMap();
 
   renderReview();
   $('#repPills').addEventListener('click', e => {
@@ -128,6 +134,113 @@ function renderHome() {
     renderRep();
   });
   renderRep();
+}
+
+// ───────── 기법 지도: 점 = 기법, 선 = 한 풀이에서 함께 쓴 기법 ─────────
+const TMAP = (() => {
+  const nodes = techOrder.filter(t => techCount[t] >= 5);
+  const co = {};
+  for (const p of P) {
+    const ts = p.techs.filter(t => nodes.includes(t));
+    for (let i = 0; i < ts.length; i++) for (let j = i + 1; j < ts.length; j++) {
+      const k = [ts[i], ts[j]].sort().join('|'); co[k] = (co[k] || 0) + 1;
+    }
+  }
+  const edges = Object.entries(co).filter(([, c]) => c >= 3).map(([k, c]) => { const [a, b] = k.split('|'); return { a, b, c }; });
+  const W = 960, H = 460, maxC = techCount[nodes[0]], maxE = Math.max(...edges.map(e => e.c));
+  const r = Object.fromEntries(nodes.map(t => [t, 11 + 23 * Math.sqrt(techCount[t] / maxC)]));
+  // 선이 없는 기법은 배치 계산에서 빼고 왼쪽 아래에 따로 둔다
+  const linked = nodes.filter(t => edges.some(e => e.a === t || e.b === t)), alone = nodes.filter(t => !linked.includes(t));
+  // 힘 기반 배치 (같은 데이터면 늘 같은 모양이 되도록 정해진 나선 위에서 시작)
+  const pos = Object.fromEntries(linked.map((t, i) => { const a = i * 2.39996; const d = 60 + 9 * i; return [t, { x: W / 2 + Math.cos(a) * d * 1.6, y: H / 2 + Math.sin(a) * d }]; }));
+  const k = Math.sqrt(W * H / linked.length) * 0.75;
+  for (let it = 0, temp = 60; it < 700; it++, temp *= 0.993) {
+    const f = Object.fromEntries(linked.map(t => [t, { x: 0, y: 0 }]));
+    for (let i = 0; i < linked.length; i++) for (let j = i + 1; j < linked.length; j++) {
+      const a = linked[i], b = linked[j], dx = pos[a].x - pos[b].x, dy = pos[a].y - pos[b].y;
+      const d = Math.max(1, Math.hypot(dx, dy) - (r[a] + r[b]) * 0.9), rep = k * k / d;
+      f[a].x += dx / Math.hypot(dx, dy) * rep; f[a].y += dy / Math.hypot(dx, dy) * rep;
+      f[b].x -= dx / Math.hypot(dx, dy) * rep; f[b].y -= dy / Math.hypot(dx, dy) * rep;
+    }
+    for (const e of edges) {
+      const dx = pos[e.a].x - pos[e.b].x, dy = pos[e.a].y - pos[e.b].y, d = Math.max(1, Math.hypot(dx, dy));
+      const att = d * d / k * (0.4 + e.c / maxE);
+      f[e.a].x -= dx / d * att; f[e.a].y -= dy / d * att; f[e.b].x += dx / d * att; f[e.b].y += dy / d * att;
+    }
+    for (const t of linked) {
+      f[t].x += (W / 2 - pos[t].x) * 0.5; f[t].y += (H / 2 - pos[t].y) * 1.2; // 가운데로 모으는 힘 (세로를 더 세게: 가로로 긴 지도)
+      const m = Math.hypot(f[t].x, f[t].y) || 1, step = Math.min(m, temp);
+      pos[t].x += f[t].x / m * step; pos[t].y += f[t].y / m * step;
+    }
+  }
+  // 판 안에 맞추기: 가로세로 비율을 유지한 채 가운데에 놓고, 이름이 들어갈 아래 여백을 남김
+  const xs = linked.map(t => pos[t].x), ys = linked.map(t => pos[t].y);
+  const [x0, x1, y0, y1] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
+  const PX = 90, PT = 46, PB = 58;
+  let sx = (W - 2 * PX) / (x1 - x0 || 1), sy = (H - PT - PB) / (y1 - y0 || 1);
+  sx = Math.min(sx, sy * 1.5); sy = Math.min(sy, sx * 1.5);
+  const ox = (W - (x1 - x0) * sx) / 2, oy = PT + (H - PT - PB - (y1 - y0) * sy) / 2;
+  for (const t of linked) { pos[t].x = ox + (pos[t].x - x0) * sx; pos[t].y = oy + (pos[t].y - y0) * sy; }
+  // 원과 이름이 겹치지 않게 서로 밀어냄
+  for (let it = 0; it < 240; it++) for (let i = 0; i < linked.length; i++) for (let j = i + 1; j < linked.length; j++) {
+    const a = pos[linked[i]], b = pos[linked[j]], need = r[linked[i]] + r[linked[j]] + 40;
+    const dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy) || 1;
+    if (d < need) { const m = (need - d) / 2; a.x -= dx / d * m; a.y -= dy / d * m; b.x += dx / d * m; b.y += dy / d * m; }
+    for (const p of [a, b]) { p.x = Math.max(PX - 30, Math.min(W - PX + 30, p.x)); p.y = Math.max(PT, Math.min(H - PB, p.y)); }
+  }
+  alone.forEach((t, i) => { pos[t] = { x: 48 + i * 86, y: H - PB + 4 }; });
+  return { nodes, edges, pos, r, W, H, maxE, alone };
+})();
+
+function techMapSvg() {
+  const { nodes, edges, pos, r, W, H, maxE } = TMAP;
+  let s = '';
+  for (const e of edges) {
+    const a = pos[e.a], b = pos[e.b];
+    s += `<line class="tm-e" data-a="${e.a}" data-b="${e.b}" data-c="${e.c}" x1="${a.x.toFixed(1)}" y1="${a.y.toFixed(1)}" x2="${b.x.toFixed(1)}" y2="${b.y.toFixed(1)}" style="stroke-width:${(1.2 + 6 * e.c / maxE).toFixed(1)}"/>`;
+  }
+  for (const t of nodes) {
+    const p = pos[t];
+    s += `<g class="tm-n" data-t="${t}" tabindex="0" role="link" aria-label="${esc(tname(t))} ${techCount[t]}문제">
+      <circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${r[t].toFixed(1)}"/>
+      <text class="tm-c" x="${p.x.toFixed(1)}" y="${(p.y + 4.5).toFixed(1)}" text-anchor="middle">${techCount[t]}</text>
+      <text class="tm-l" x="${p.x.toFixed(1)}" y="${(p.y + r[t] + 17).toFixed(1)}" text-anchor="middle">${esc(tname(t))}</text>
+    </g>`;
+  }
+  return `<svg class="tm" viewBox="0 0 ${W} ${H}" role="group" aria-label="기법 지도">${s}</svg>`;
+}
+
+function focusTechMap(t) {
+  const svg = $('.tm'); if (!svg) return;
+  const near = new Set(t ? [t] : []);
+  if (t) TMAP.edges.forEach(e => { if (e.a === t) near.add(e.b); if (e.b === t) near.add(e.a); });
+  svg.classList.toggle('focusing', !!t);
+  svg.querySelectorAll('.tm-n').forEach(g => { g.classList.toggle('on', g.dataset.t === t); g.classList.toggle('near', near.has(g.dataset.t)); });
+  svg.querySelectorAll('.tm-e').forEach(l => l.classList.toggle('near', !!t && (l.dataset.a === t || l.dataset.b === t)));
+}
+
+function mountTechMap() {
+  const svg = $('.tm'); if (!svg) return;
+  const go = ts => { resetFilters(); ts.forEach(t => state.techs.add(t)); location.hash = '#/list'; };
+  const pairs = t => TMAP.edges.filter(e => e.a === t || e.b === t).sort((x, y) => y.c - x.c);
+  svg.querySelectorAll('.tm-n').forEach(g => {
+    const t = g.dataset.t;
+    const tipHtml = () => { const ps = pairs(t).slice(0, 3); return `<b>${esc(tname(t))}</b> ${techCount[t]}문제<br>${esc(TECH_DESC[t] || '')}${ps.length ? `<br>함께 많이 쓴 기법: ${ps.map(e => `${esc(tname(e.a === t ? e.b : e.a))} ${e.c}`).join(', ')}` : ''}`; };
+    g.addEventListener('mouseenter', ev => { focusTechMap(t); showTip(tipHtml(), ev); });
+    g.addEventListener('mousemove', ev => showTip(tip.innerHTML, ev));
+    g.addEventListener('mouseleave', () => { focusTechMap(null); hideTip(); });
+    g.addEventListener('focus', () => focusTechMap(t));
+    g.addEventListener('blur', () => focusTechMap(null));
+    g.addEventListener('click', () => go([t]));
+    g.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go([t]); } });
+  });
+  svg.querySelectorAll('.tm-e').forEach(l => {
+    const { a, b, c } = l.dataset;
+    l.addEventListener('mouseenter', ev => { l.classList.add('hover'); showTip(`<b>${esc(tname(a))} + ${esc(tname(b))}</b><br>함께 쓴 문제 ${c}개`, ev); });
+    l.addEventListener('mousemove', ev => showTip(tip.innerHTML, ev));
+    l.addEventListener('mouseleave', () => { l.classList.remove('hover'); hideTip(); });
+    l.addEventListener('click', () => go([a, b]));
+  });
 }
 
 // ───────── 오늘의 복습 ─────────
@@ -337,7 +450,7 @@ function card(p) {
   const tags = [...p.techs].sort((a, b) => p.explicit.includes(b) - p.explicit.includes(a));
   const shown = tags.slice(0, 4);
   return `<a class="card pcard" href="${href(p)}">
-    <div class="row"><span class="plat">${platName(p)}</span>${p.num != null ? `<span class="num">${p.num}</span>` : ''}${SIMS[p.id] ? '<span class="simtag">▶ 시뮬레이션</span>' : ''}</div>
+    <div class="row"><span class="plat">${platName(p)}</span>${p.num != null ? `<span class="num">${p.num}</span>` : ''}${SIMS[p.id] ? '<span class="simtag" title="단계별 시뮬레이션 있음"><svg width="10" height="10" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z" fill="currentColor"/></svg><span class="vh">시뮬레이션 있음</span></span>' : ''}</div>
     <div class="t">${esc(p.title)}</div>
     ${tags.length ? `<div class="chips">${shown.map(t => `<span class="chip${p.explicit.includes(t) ? ' tagged' : ''}">${esc(tname(t))}</span>`).join('')}${tags.length > 4 ? `<span class="chip more">+${tags.length - 4}</span>` : ''}</div>` : '<div class="chips"><span class="chip more">감지된 기법 없음</span></div>'}
     <div class="meta"><span>${fmtDate(p.first)}</span><span>${p.loc}줄</span><span>메서드 ${p.methods.filter(m => !m.ctor).length}</span>${p.commits > 1 ? `<span>수정 ${p.commits - 1}회</span>` : ''}</div>

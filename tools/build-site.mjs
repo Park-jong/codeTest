@@ -341,16 +341,20 @@ function gitHistory() {
   const map = new Map(); // path → {first, last, msg, commits}
   let raw = '';
   try {
-    raw = execFileSync('git', ['-c', 'core.quotepath=false', 'log', '--reverse', '--name-only',
+    raw = execFileSync('git', ['-c', 'core.quotepath=false', 'log', '--reverse', '--name-status', '-M',
       '--format=@@%h|%ad|%s', '--date=short', '--', 'untitled/src'], { cwd: ROOT, encoding: 'utf8', maxBuffer: 64 << 20 });
   } catch { return map; }
   let cur = null;
+  const base = p => p.trim().split('/').pop();
   for (const line of raw.split('\n')) {
     if (line.startsWith('@@')) {
       const [hash, date, ...msg] = line.slice(2).split('|');
       cur = { hash, date, msg: msg.join('|') };
     } else if (line.trim() && cur) {
-      const f = line.trim().split('/').pop();
+      const [status, ...paths] = line.split('\t');
+      // 이름을 바꾼 파일(R)은 옛 이름의 기록을 새 이름으로 이어 받는다
+      if (status.startsWith('R') && map.has(base(paths[0]))) { map.set(base(paths[1]), map.get(base(paths[0]))); map.delete(base(paths[0])); }
+      const f = base(paths[paths.length - 1]);
       const e = map.get(f);
       if (!e) map.set(f, { first: cur.date, last: cur.date, msg: cur.msg, commits: 1 });
       else { e.last = cur.date; e.commits++; }

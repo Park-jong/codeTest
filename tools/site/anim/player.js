@@ -121,6 +121,12 @@ function showFrame(i) {
   const f = fr[player.i];
   $('#stage').innerHTML = player.def.draw(f);
   document.querySelectorAll('#pcode .pl').forEach(el => el.classList.toggle('on', el.dataset.l === String(f.line)));
+  // 코드 패널이 길어 스크롤되면, 지금 줄이 패널 안에 보이도록 옮긴다 (페이지는 움직이지 않음)
+  const pc = $('#pcode'), on = pc.querySelector('.pl.on');
+  if (on && pc.scrollHeight > pc.clientHeight) {
+    const top = on.offsetTop, pad = 28;
+    if (top < pc.scrollTop + pad || top + on.offsetHeight > pc.scrollTop + pc.clientHeight - pad) pc.scrollTop = top - pc.clientHeight / 3;
+  }
   $('#amsg').textContent = f.msg;
   $('#avars').innerHTML = f.vars.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('');
   $('#aseek').value = player.i;
